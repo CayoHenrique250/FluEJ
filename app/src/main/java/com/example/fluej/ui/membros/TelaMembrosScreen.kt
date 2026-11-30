@@ -121,13 +121,14 @@ fun TelaMembrosScreen(
                     items = membrosFiltrados,
                     key = { it.id }
                 ) { membro ->
-                    CardMembro(
-                        membro = membro,
-                        onClick = {
-                            onMembroClick(membro)
-                            // if (viewModel.podeGerenciar) membroSelecionado = membro
-                        }
-                    )
+                   CardMembro(membro = membro, onClick = {
+        if (viewModel.podeGerenciar) {
+            membroSelecionado = membro}
+             else {
+            onMembroClick(membro)
+        }
+    }
+)
                 }
 
                 if (membrosFiltrados.isEmpty() && !viewModel.carregando) {
@@ -144,8 +145,7 @@ fun TelaMembrosScreen(
     }
 
     membroSelecionado?.let { membro ->
-
-        /* AlertDialog(
+        AlertDialog(
             onDismissRequest = { membroSelecionado = null },
             title = { Text(if (membro.ativo) "Inativar membro" else "Reativar membro") },
             text = {
@@ -166,6 +166,6 @@ fun TelaMembrosScreen(
             dismissButton = {
                 TextButton(onClick = { membroSelecionado = null }) { Text("Cancelar") }
             }
-        ) */
+        )
     }
 }
