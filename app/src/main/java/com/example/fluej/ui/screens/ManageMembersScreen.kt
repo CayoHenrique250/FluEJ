@@ -1,11 +1,13 @@
 package com.example.fluej.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,13 +27,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -43,6 +52,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -114,6 +125,15 @@ fun ManageMembersScreen(
             date = "15/08/2026"
         )
     )
+    val documentsList = listOf(
+        Document(
+            title = "Termo de voluntariado",
+            attached = true,
+            attachedBy = "Julinho Caca",
+            attachedAt = "13/08/2026"
+        ),
+        Document(title = "Termo de encerramento", attached = false)
+    )
 
     Scaffold(
        bottomBar = {
@@ -133,6 +153,7 @@ fun ManageMembersScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(100.dp)
+                    .background(Color.White)
                     .drawBehind {
                         drawLine(
                             color = Color(0xFFF0F0F0),
@@ -179,8 +200,13 @@ fun ManageMembersScreen(
             }
             SecondaryTabRow (
                 selectedTabIndex = selectedTabIndex.value,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(color = Color.White),
                 containerColor = Color.Transparent,
+                indicator = { TabRowDefaults.SecondaryIndicator(
+                    modifier = Modifier.height(2.dp)
+                ) }
             ) {
                 tabs.forEachIndexed { index, tabName -> Tab(
                     modifier = Modifier
@@ -207,7 +233,7 @@ fun ManageMembersScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.Top
             ) {
                 page -> Box(
                     modifier = Modifier
@@ -216,10 +242,9 @@ fun ManageMembersScreen(
                 ) {
                     when (page) {
                         0 -> PersonalDataTab()
-                        1 -> PersonalDataTab()
-                        2 -> ScoreTab(scoresList = statsList)
+                        1 -> ScoreTab(scoresList = statsList)
+                        2 -> DocumentsTab(documents = documentsList)
                         3 -> PointsHistoryTab(pointsHistoryList = pointsHistoryList)
-                        else -> PersonalDataTab()
                     }
                 }
             }
@@ -228,7 +253,7 @@ fun ManageMembersScreen(
 }
 
 @Composable
-fun PersonalDataTab () {
+private fun PersonalDataTab () {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -283,7 +308,158 @@ fun ScoreTab (
     }
 }
 
-data class PointsHistoryItem(
+private data class Document(
+    val title: String,
+    val attached: Boolean = false,
+    val attachedBy: String? = null,
+    val attachedAt: String? = null
+)
+
+@Composable
+private fun DocumentsTab (documents: List<Document>) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            TabPageTitle(title = "DOCUMENTOS")
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(
+                    items = documents,
+                    key = { it.title }
+                ) { item -> DocumentCard(document = item) }
+            }
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            TabPageTitle(title = "BAIXAR DOCUMENTOS ANEXADOS")
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(
+                    items = documents.filter(Document::attached),
+                    key = { it.title }
+                ) { item -> DownloadDocumentCard(document = item) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DocumentCard (document: Document) {
+    Button (
+        onClick = {},
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(width = 1.dp, color = Color.Gray),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+        colors = ButtonColors(
+            containerColor = Color.White,
+            contentColor = Color.Black,
+            disabledContentColor = Color.Gray,
+            disabledContainerColor = Color.LightGray
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column (
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = document.title,
+                    fontWeight = FontWeight.Bold)
+                Row (horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.IosShare,
+                        contentDescription = "Ícone de compartilhamento do iOS",
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = if (document.attached) "Anexado" else "Pendente",
+                        fontWeight = FontWeight.Normal,
+                    )
+                }
+            }
+            Image(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = "Ícone de seta para a direita",
+                modifier = Modifier
+                    .height(32.dp)
+                    .width(12.dp),
+                contentScale = ContentScale.Crop,
+                colorFilter = ColorFilter.tint(color = Color.LightGray)
+            )
+        }
+    }
+}
+
+@Composable
+private fun DownloadDocumentCard (document: Document) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .background(color = Color.White)
+            .border(
+                border = BorderStroke(1.dp, Color.Gray),
+                shape = RoundedCornerShape(8.dp)
+            )
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Description,
+            contentDescription = "Ícone de documento",
+            modifier = Modifier.size(32.dp)
+        )
+        Column (verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = document.title,
+                fontWeight = FontWeight.Bold
+            )
+            Column (
+                modifier = Modifier.padding(horizontal = 4.dp),
+            ) {
+                Text(
+                    text = "Anexado por ${document.attachedBy}",
+                    fontSize = 10.sp,
+                    lineHeight = 16.sp
+                )
+                Text(
+                    text = "Anexado em ${document.attachedAt}",
+                    fontSize = 10.sp,
+                    lineHeight = 16.sp
+                )
+            }
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        IconButton(
+            onClick = {}
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Download,
+                contentDescription = "Ícone de download",
+                modifier = Modifier.size(32.dp)
+            )
+        }
+    }
+}
+
+private data class PointsHistoryItem(
     val id: Int,
     val points: Int,
     val reason: String,
@@ -443,7 +619,7 @@ private fun TabPageTitle(title: String) {
         Text(
             text = title,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
+            modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)
         )
     }
 }
