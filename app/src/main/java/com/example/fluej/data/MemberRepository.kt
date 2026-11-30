@@ -22,7 +22,7 @@ class MemberRepository(
 
     suspend fun baixarDoSupabase() {
         try {
-            val remotos = supabase
+            val remotos = supabaseClient
                 .postgrest["members"]
                 .select()
                 .decodeList<Member>()
@@ -56,7 +56,7 @@ class MemberRepository(
 
     private suspend fun enviarParaSupabase(member: Member): Boolean {
         return try {
-            supabase.postgrest["members"].upsert(member)
+            supabaseClient.postgrest["members"].upsert(member)
             memberDao.updateMember(member.copy(isSynced = true))
             true
         } catch (e: CancellationException) {

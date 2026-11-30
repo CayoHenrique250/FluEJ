@@ -1,6 +1,6 @@
 package com.example.fluej.data.api
 
-import com.example.fluej.data.supabase
+import com.example.fluej.data.supabaseClient
 import io.github.jan.supabase.gotrue.auth
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.serializer
@@ -29,7 +29,7 @@ class ApiRepository(
         chave: String,
         buscar: suspend () -> T
     ): ApiResultado<T> {
-        val usuario = supabase.auth.currentUserOrNull()?.id.orEmpty()
+        val usuario = supabaseClient.auth.currentUserOrNull()?.id.orEmpty()
         val chaveFinal = "$usuario:$chave"
         return try {
             val dados = buscar()

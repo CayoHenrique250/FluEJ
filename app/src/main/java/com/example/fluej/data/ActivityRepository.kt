@@ -20,7 +20,7 @@ class ActivityRepository(private val dao: ActivityDao) {
 
     suspend fun baixarDoSupabase() {
         try {
-            val remotas = supabase.postgrest["atividades"].select().decodeList<Activity>()
+            val remotas = supabaseClient.postgrest["atividades"].select().decodeList<Activity>()
             val pendentes = dao.getNaoSincronizadas().map { it.id }.toSet()
             dao.insertAll(
                 remotas.filter { it.id !in pendentes }.map { it.copy(isSynced = true) }
@@ -34,7 +34,7 @@ class ActivityRepository(private val dao: ActivityDao) {
 
     private suspend fun enviar(atividade: Activity) {
         try {
-            supabase.postgrest["atividades"].upsert(atividade)
+            supabaseClient.postgrest["atividades"].upsert(atividade)
             dao.updateActivity(atividade.copy(isSynced = true))
         } catch (e: CancellationException) {
             throw e
