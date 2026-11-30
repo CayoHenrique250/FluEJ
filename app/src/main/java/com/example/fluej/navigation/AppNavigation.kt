@@ -24,6 +24,7 @@ import com.example.fluej.ui.pontos.TelaPontosScreen
 import com.example.fluej.ui.membros.TelaInativarMembroScreen
 import com.example.fluej.ui.screens.DashboardPresidenteScreen
 import com.example.fluej.ui.pontos.TelaRegistrarPontosScreen
+import com.example.fluej.ui.screens.ManageMembersScreen
 
 sealed class Screen(val route: String) {
     object Login : Screen("login")
@@ -36,14 +37,16 @@ sealed class Screen(val route: String) {
     object Members : Screen("members")
     object InativarMembro : Screen("inativar_membro")
     object RegistrarPontos : Screen("registrar_pontos")
+    object ManageMembersScreen : Screen("manage_members")
 }
 
 private object Acesso {
-    val todos = Perfil.values().toSet()
+    val todos = Perfil.entries.toSet()
     val cadastroMembro = setOf(Perfil.RH, Perfil.PRESIDENTE)
     val registroProjeto = todos - Perfil.ORIENTADOR
     val pontosPresidente = setOf(Perfil.PRESIDENTE)    
-    val registroPontos = todos - Perfil.ORIENTADOR    
+    val registroPontos = todos - Perfil.ORIENTADOR
+    val telaMembros = setOf(Perfil.PRESIDENTE, Perfil.RH, Perfil.ORIENTADOR)
 }
 
 @Composable
@@ -159,6 +162,7 @@ fun AppNavigation() {
         composable(Screen.Members.route) {
             Protegida(navController, Acesso.todos) {
                 TelaMembrosScreen(
+                    onMembroClick = { navController.navigate(Screen.ManageMembersScreen.route) },
                     onNavigateBottomBar = navigateBottomBar
                 )
             }
@@ -201,7 +205,15 @@ fun AppNavigation() {
                     onNavigateBottomBar = navigateBottomBar
                 )
             }
-}
+        }
+        composable(Screen.ManageMembersScreen.route) {
+            Protegida(navController, Acesso.telaMembros) {
+                ManageMembersScreen(
+                    onBack = { navController.popBackStack() },
+                    onNavigateBottomBar = navigateBottomBar
+                )
+            }
+        }
     }
 }
 
