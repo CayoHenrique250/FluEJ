@@ -191,12 +191,12 @@ fun AppNavigation() {
        composable(Screen.Members.route) {
     Protegida(navController, Acesso.todos) {
         TelaMembrosScreen(
-            onMembroClick = { membro ->
+            /* onMembroClick = { membro ->
                 navController.navigate(
                     Screen.Desempenho.criarRota(membro.id)
                 )
-            },
-            // onMembroClick = { navController.navigate(Screen.ManageMembersScreen.route) },
+            }, */
+            onMembroClick = { navController.navigate(Screen.ManageMembersScreen.route) },
             onNavigateBottomBar = navigateBottomBar
         )
     }

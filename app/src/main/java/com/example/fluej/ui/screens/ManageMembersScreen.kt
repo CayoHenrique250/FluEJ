@@ -1,5 +1,6 @@
 package com.example.fluej.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,6 +30,8 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
@@ -44,8 +47,11 @@ import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -55,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -75,6 +82,8 @@ fun ManageMembersScreen(
     val coroutineScope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val selectedTabIndex = remember { derivedStateOf { pagerState.currentPage } }
+    val selectedDocumentId = rememberSaveable { mutableStateOf<Int?>(null) }
+    val isDocumentOpen = pagerState.currentPage == 2 && selectedDocumentId.value != null
     val statsList = listOf(
         ScoreItem( rotulo = "Pontos ativos", valor = "150" ),
         ScoreItem( rotulo = "Pontos passivos", valor = "40" ),
@@ -127,13 +136,20 @@ fun ManageMembersScreen(
     )
     val documentsList = listOf(
         Document(
+            id = 1,
             title = "Termo de voluntariado",
             attached = true,
             attachedBy = "Julinho Caca",
             attachedAt = "13/08/2026"
         ),
-        Document(title = "Termo de encerramento", attached = false)
+        Document(
+            id = 2, title = "Termo de encerramento", attached = false
+        )
     )
+
+    BackHandler(enabled = isDocumentOpen) {
+        selectedDocumentId.value = null
+    }
 
     Scaffold(
        bottomBar = {
@@ -165,7 +181,11 @@ fun ManageMembersScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                IconButton(onClick = onBack) {
+                IconButton(onClick = {
+                    if (isDocumentOpen) {
+                        selectedDocumentId.value = null
+                    } else { onBack() }
+                }) {
                     Icon(
                         imageVector = Icons.Default.ChevronLeft,
                         contentDescription = "Botão de retorno",
@@ -205,7 +225,10 @@ fun ManageMembersScreen(
                     .background(color = Color.White),
                 containerColor = Color.Transparent,
                 indicator = { TabRowDefaults.SecondaryIndicator(
-                    modifier = Modifier.height(2.dp)
+                    modifier = Modifier.tabIndicatorOffset(
+                        selectedTabIndex.value
+                    ),
+                    height = 2.dp
                 ) }
             ) {
                 tabs.forEachIndexed { index, tabName -> Tab(
@@ -243,7 +266,20 @@ fun ManageMembersScreen(
                     when (page) {
                         0 -> PersonalDataTab()
                         1 -> ScoreTab(scoresList = statsList)
-                        2 -> DocumentsTab(documents = documentsList)
+                        2 -> {
+                            val selectedDocument = documentsList.find {
+                                it.id == selectedDocumentId.value
+                            }
+
+                            if (selectedDocument == null) {
+                                DocumentsTab(
+                                    documents = documentsList,
+                                    setDocumentId = { id -> selectedDocumentId.value = id }
+                                )
+                            } else {
+                                DocumentPage(document = selectedDocument)
+                            }
+                        }
                         3 -> PointsHistoryTab(pointsHistoryList = pointsHistoryList)
                     }
                 }
@@ -309,6 +345,7 @@ fun ScoreTab (
 }
 
 private data class Document(
+    val id: Int,
     val title: String,
     val attached: Boolean = false,
     val attachedBy: String? = null,
@@ -316,7 +353,7 @@ private data class Document(
 )
 
 @Composable
-private fun DocumentsTab (documents: List<Document>) {
+private fun DocumentsTab (documents: List<Document>, setDocumentId: (Int) -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -333,7 +370,10 @@ private fun DocumentsTab (documents: List<Document>) {
                 items(
                     items = documents,
                     key = { it.title }
-                ) { item -> DocumentCard(document = item) }
+                ) { item -> DocumentCard(
+                    document = item,
+                    setDocumentId = { id -> setDocumentId(id) }
+                ) }
             }
         }
         Column(
@@ -355,9 +395,9 @@ private fun DocumentsTab (documents: List<Document>) {
 }
 
 @Composable
-private fun DocumentCard (document: Document) {
+private fun DocumentCard (document: Document, setDocumentId: (Int) -> Unit) {
     Button (
-        onClick = {},
+        onClick = { setDocumentId(document.id) },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(width = 1.dp, color = Color.Gray),
@@ -455,6 +495,109 @@ private fun DownloadDocumentCard (document: Document) {
                 contentDescription = "Ícone de download",
                 modifier = Modifier.size(32.dp)
             )
+        }
+    }
+}
+
+@Composable
+private fun DocumentPage (document: Document) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column {
+            TabPageTitle(document.title)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(40.dp)
+                    .border(
+                        border = BorderStroke(1.dp, Color.Gray),
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    .background(color = Color.White)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = {}) {
+                    Icon(
+                        imageVector = Icons.Outlined.Download,
+                        contentDescription =
+                            "Baixar documento \"${document.title}\"",
+                        modifier = Modifier.size(40.dp)
+                    )
+                }
+                Text(
+                    text = "Baixar ${document.title} para assinatura".uppercase(),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        Column (
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            TabPageTitle("Arquivo")
+            Button(
+                onClick = {},
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                border = BorderStroke(1.dp, Color.Gray),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonColors(
+                    containerColor = Color.White,
+                    contentColor = Color.Black,
+                    disabledContentColor = Color.Gray,
+                    disabledContainerColor = Color.LightGray
+                ),
+                contentPadding = PaddingValues(
+                    horizontal = 16.dp, vertical = 12.dp
+                )
+            ) {
+                Row (
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Folder,
+                        contentDescription = "Ícone de pasta",
+                        modifier = Modifier.size(40.dp)
+                    )
+                    Text(
+                        text = "Escolher arquivo",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Normal
+                    )
+                }
+            }
+            Text(
+                text = "PDF (Máx. 5MB)",
+                fontWeight = FontWeight.Normal,
+                modifier = Modifier.padding(start = 32.dp)
+            )
+            Button(
+                onClick = {},
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 60.dp, vertical = 40.dp),
+                border = BorderStroke(1.dp, Color.Gray),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonColors(
+                    containerColor = Color.Black,
+                    contentColor = Color.White,
+                    disabledContentColor = Color.LightGray,
+                    disabledContainerColor = Color.DarkGray
+                ),
+                contentPadding = PaddingValues(vertical = 16.dp)
+            ) {
+                Text(
+                    text = "Anexar",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

@@ -122,11 +122,11 @@ fun TelaMembrosScreen(
                     key = { it.id }
                 ) { membro ->
                    CardMembro(membro = membro, onClick = {
-        if (viewModel.podeGerenciar) {
+        /* if (viewModel.podeGerenciar) {
             membroSelecionado = membro}
-             else {
+             else { */
             onMembroClick(membro)
-        }
+        // }
     }
 )
                 }
