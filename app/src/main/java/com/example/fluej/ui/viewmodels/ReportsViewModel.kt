@@ -15,9 +15,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fluej.data.AppDatabase
-import com.example.fluej.data.ActivityRepository
-import com.example.fluej.data.Member
-import com.example.fluej.data.MemberRepository
+import com.example.fluej.data.repository.ActivityRepository
+import com.example.fluej.data.model.Member
+import com.example.fluej.data.repository.MemberRepository
 import com.example.fluej.data.Periodo
 import com.example.fluej.data.Relatorio
 import com.example.fluej.data.RelatorioBuilder

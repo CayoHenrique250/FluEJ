@@ -7,12 +7,12 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fluej.data.AppDatabase
-import com.example.fluej.data.DesempenhoMensal
+import com.example.fluej.data.model.DesempenhoMensal
 import com.example.fluej.data.sampleDataDesempenho
 import kotlinx.coroutines.launch
 import android.util.Log
-import com.example.fluej.data.ActivityRepository
-import com.example.fluej.data.MemberRepository
+import com.example.fluej.data.repository.ActivityRepository
+import com.example.fluej.data.repository.MemberRepository
 import com.example.fluej.data.Periodo
 import com.example.fluej.data.ReportDates
 import kotlinx.coroutines.CancellationException

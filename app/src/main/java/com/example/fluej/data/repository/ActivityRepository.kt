@@ -1,6 +1,9 @@
-package com.example.fluej.data
+package com.example.fluej.data.repository
 
 import android.util.Log
+import com.example.fluej.data.dao.ActivityDao
+import com.example.fluej.data.model.Activity
+import com.example.fluej.data.supabaseClient
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CancellationException
 

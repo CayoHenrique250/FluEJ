@@ -7,10 +7,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fluej.data.AppDatabase
-import com.example.fluej.data.Member
-import com.example.fluej.data.MemberRepository
-import com.example.fluej.data.Project
-import com.example.fluej.data.ProjectRepository
+import com.example.fluej.data.model.Member
+import com.example.fluej.data.repository.MemberRepository
+import com.example.fluej.data.model.Project
+import com.example.fluej.data.repository.ProjectRepository
 import com.example.fluej.data.Session
 import kotlinx.coroutines.launch
 

@@ -1,7 +1,11 @@
-package com.example.fluej.data
+package com.example.fluej.data.repository
 
 import android.util.Log
 import androidx.room.withTransaction
+import com.example.fluej.data.AppDatabase
+import com.example.fluej.data.model.Project
+import com.example.fluej.data.model.ProjectMember
+import com.example.fluej.data.supabaseClient
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CancellationException
 
