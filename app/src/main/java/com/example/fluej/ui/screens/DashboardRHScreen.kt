@@ -38,6 +38,7 @@ import com.example.fluej.ui.viewmodels.DashboardViewModel
 import java.text.NumberFormat
 import java.util.Locale
 import com.example.fluej.ui.components.SinoNotificacoes
+import com.example.fluej.ui.components.StatCard
 
 private const val RANKING_RESUMIDO = 3
 
@@ -218,34 +219,6 @@ fun DashboardRHScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-}
-
-@Composable
-private fun StatCard(valor: String, rotulo: String, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = BorderStroke(1.dp, GrayBorder)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .background(GrayBorder, RoundedCornerShape(6.dp))
-            )
-            Column {
-                Text(valor, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Text(rotulo, fontSize = 10.sp, color = TextSecondary)
-            }
         }
     }
 }

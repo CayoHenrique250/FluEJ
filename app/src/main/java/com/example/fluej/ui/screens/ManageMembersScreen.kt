@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
+import com.example.fluej.ui.components.StatCard
 import com.example.fluej.ui.theme.FluEJTheme
 import kotlinx.coroutines.launch
 
@@ -56,6 +60,12 @@ fun ManageMembersScreen(
     val coroutineScope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val selectedTabIndex = remember { derivedStateOf { pagerState.currentPage } }
+    val statsList = listOf(
+        StatItem( rotulo = "Pontos ativos", valor = "150" ),
+        StatItem( rotulo = "Pontos passivos", valor = "40" ),
+        StatItem( rotulo = "Total de pontos", valor = "190" ),
+        StatItem( rotulo = "Horas acumuladas", valor = "16h" )
+    )
 
     Scaffold(
        bottomBar = {
@@ -148,33 +158,90 @@ fun ManageMembersScreen(
                 state = pagerState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
+                    .weight(1f),
+                verticalAlignment = Alignment.Top,
             ) {
-                Box(
+                page -> Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(all = 12.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        PersonalDataBox(
-                            title = "Dados pessoais"
-                        ) {
-                            PersonalDataRow(title = "CPF:", value = "000.000.000-00")
-                            PersonalDataRow(title = "Data de nascimento:", value = "13/04/2004")
-                            PersonalDataRow(title = "E-mail:", value = "anninhapancadao@gmail.com")
-                            PersonalDataRow(title = "Telefone:", value = "(82) 9 9999-9999")
-                        }
-                        PersonalDataBox(
-                            title = "Cargo e setor"
-                        ) {
-                            PersonalDataRow(title = "Cargo:", value = "Gestor(a) de RH")
-                            PersonalDataRow(title = "Setor:", value = "RH")
-                        }
+                    when (page) {
+                        0 -> PersonalDataTab()
+                        1 -> ScoreTab(statsList = statsList)
+                        else -> PersonalDataTab()
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun PersonalDataTab () {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        PersonalDataBox(
+            title = "Dados pessoais"
+        ) {
+            PersonalDataRow(title = "CPF:", value = "000.000.000-00")
+            PersonalDataRow(title = "Data de nascimento:", value = "13/04/2004")
+            PersonalDataRow(title = "E-mail:", value = "anninhapancadao@gmail.com")
+            PersonalDataRow(title = "Telefone:", value = "(82) 9 9999-9999")
+        }
+        PersonalDataBox(
+            title = "Cargo e setor"
+        ) {
+            PersonalDataRow(title = "Cargo:", value = "Gestor(a) de RH")
+            PersonalDataRow(title = "Setor:", value = "RH")
+        }
+    }
+}
+
+data class StatItem( val rotulo: String, val valor: String);
+
+@Composable
+fun ScoreTab (
+    statsList: List<StatItem>
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    drawLine(
+                        color = Color.LightGray,
+                        start = Offset(0f, size.height),
+                        end = Offset(size.width, size.height),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
+        ) {
+            Text(
+                text = "PONTUAÇÃO",
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
+            )
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(
+                items = statsList,
+                key = { it.rotulo }
+            ) {
+                stat -> StatCard(
+                    valor = stat.valor,
+                    rotulo = stat.rotulo,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
@@ -222,7 +289,9 @@ private fun PersonalDataBox(
                     Icon(
                         imageVector = Icons.Outlined.Edit,
                         contentDescription = "Editar dados pessoais",
-                        modifier = Modifier.size(24.dp).padding(all = 0.dp),
+                        modifier = Modifier
+                            .size(24.dp)
+                            .padding(all = 0.dp),
                         tint = Color.Black
                     )
                 }
