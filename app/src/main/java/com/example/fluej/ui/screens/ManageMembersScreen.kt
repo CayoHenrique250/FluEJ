@@ -1,5 +1,6 @@
 package com.example.fluej.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -13,9 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -61,10 +65,54 @@ fun ManageMembersScreen(
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val selectedTabIndex = remember { derivedStateOf { pagerState.currentPage } }
     val statsList = listOf(
-        StatItem( rotulo = "Pontos ativos", valor = "150" ),
-        StatItem( rotulo = "Pontos passivos", valor = "40" ),
-        StatItem( rotulo = "Total de pontos", valor = "190" ),
-        StatItem( rotulo = "Horas acumuladas", valor = "16h" )
+        ScoreItem( rotulo = "Pontos ativos", valor = "150" ),
+        ScoreItem( rotulo = "Pontos passivos", valor = "40" ),
+        ScoreItem( rotulo = "Total de pontos", valor = "190" ),
+        ScoreItem( rotulo = "Horas acumuladas", valor = "16h" )
+    )
+    val pointsHistoryList = listOf(
+        PointsHistoryItem(
+            id = 1,
+            points = 20,
+            reason = "Projeto xxxx",
+            date = "15/08/2026"
+        ),
+        PointsHistoryItem(
+            id = 2,
+            points = 20,
+            reason = "Projeto xxxx",
+            date = "15/08/2026"
+        ),
+        PointsHistoryItem(
+            id = 3,
+            points = 20,
+            reason = "Projeto xxxx",
+            date = "15/08/2026"
+        ),
+        PointsHistoryItem(
+            id = 4,
+            points = 20,
+            reason = "Projeto xxxx",
+            date = "15/08/2026"
+        ),
+        PointsHistoryItem(
+            id = 5,
+            points = 20,
+            reason = "Projeto xxxx",
+            date = "15/08/2026"
+        ),
+        PointsHistoryItem(
+            id = 6,
+            points = 20,
+            reason = "Projeto xxxx",
+            date = "15/08/2026"
+        ),
+        PointsHistoryItem(
+            id = 7,
+            points = 20,
+            reason = "Projeto xxxx",
+            date = "15/08/2026"
+        )
     )
 
     Scaffold(
@@ -168,7 +216,9 @@ fun ManageMembersScreen(
                 ) {
                     when (page) {
                         0 -> PersonalDataTab()
-                        1 -> ScoreTab(statsList = statsList)
+                        1 -> PersonalDataTab()
+                        2 -> ScoreTab(scoresList = statsList)
+                        3 -> PointsHistoryTab(pointsHistoryList = pointsHistoryList)
                         else -> PersonalDataTab()
                     }
                 }
@@ -200,41 +250,27 @@ fun PersonalDataTab () {
     }
 }
 
-data class StatItem( val rotulo: String, val valor: String);
+data class ScoreItem(
+    val rotulo: String,
+    val valor: String
+);
 
 @Composable
 fun ScoreTab (
-    statsList: List<StatItem>
+    scoresList: List<ScoreItem>
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .drawBehind {
-                    drawLine(
-                        color = Color.LightGray,
-                        start = Offset(0f, size.height),
-                        end = Offset(size.width, size.height),
-                        strokeWidth = 1.dp.toPx()
-                    )
-                }
-        ) {
-            Text(
-                text = "PONTUAÇÃO",
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
-            )
-        }
+        TabPageTitle(title = "PONTUAÇÃO")
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(
-                items = statsList,
+            gridItems(
+                items = scoresList,
                 key = { it.rotulo }
             ) {
                 stat -> StatCard(
@@ -242,6 +278,67 @@ fun ScoreTab (
                     rotulo = stat.rotulo,
                     modifier = Modifier.fillMaxWidth()
                 )
+            }
+        }
+    }
+}
+
+data class PointsHistoryItem(
+    val id: Int,
+    val points: Int,
+    val reason: String,
+    val date: String
+)
+
+@Composable
+private fun PointsHistoryTab(
+    pointsHistoryList: List<PointsHistoryItem>
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        TabPageTitle(title = "HISTÓRICO")
+        LazyColumn {
+            items(
+                items = pointsHistoryList,
+                key = { "${it.id} - ${it.date} - ${it.reason} - ${it.points} pts" }
+            ) {
+                item -> Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp)
+                        .drawWithContent {
+                            drawContent()
+                            drawLine(
+                                color = Color.Gray,
+                                start = Offset(0f, 0f),
+                                end = Offset(0f, size.height),
+                                strokeWidth = 4.dp.toPx()
+                            )
+                            drawCircle(
+                                color = Color.LightGray,
+                                radius = 40f,
+                                center = Offset(x = 0f, y = size.height / 2)
+                            )
+                        }
+                        .border(border = BorderStroke(1.dp, Color.LightGray))
+                        .padding(start = 32.dp, top = 12.dp, end = 8.dp, bottom = 8.dp)
+                ) {
+                    Text(
+                        text = "+ ${item.points} pts",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = item.reason
+                    )
+                    Text(
+                        text = item.date,
+                        fontSize = 12.sp,
+                        color = Color.Gray
+                    )
+                }
             }
         }
     }
@@ -325,6 +422,28 @@ private fun PersonalDataRow(
             text = value,
             fontSize = 12.sp,
             modifier = Modifier.weight(1.2f)
+        )
+    }
+}
+
+@Composable
+private fun TabPageTitle(title: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                drawLine(
+                    color = Color.LightGray,
+                    start = Offset(0f, size.height),
+                    end = Offset(size.width, size.height),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+    ) {
+        Text(
+            text = title,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
         )
     }
 }
