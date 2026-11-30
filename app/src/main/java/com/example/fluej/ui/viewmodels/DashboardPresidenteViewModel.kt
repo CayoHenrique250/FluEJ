@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fluej.data.AppDatabase
-import com.example.fluej.data.DesempenhoMensal
+import com.example.fluej.data.model.DesempenhoMensal
 import com.example.fluej.data.api.ApiRepository
 import com.example.fluej.data.api.RankingItemDto
 import com.example.fluej.data.sampleDataDesempenho

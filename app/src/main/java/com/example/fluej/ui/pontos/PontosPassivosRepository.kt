@@ -1,11 +1,11 @@
 package com.example.fluej.data.pontos
 
-import com.example.fluej.data.supabase
+import com.example.fluej.data.supabaseClient
 import io.github.jan.supabase.postgrest.from
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class PontosPassivosCargo(
@@ -19,7 +19,7 @@ data class PontosPassivosCargo(
 class PontosPassivosRepository {
 
     suspend fun buscarCargos(): List<PontosPassivosCargo> {
-        return supabase
+        return supabaseClient
             .from("pontos_passivos_cargos")
             .select()
             .decodeList<PontosPassivosCargo>()
@@ -34,7 +34,7 @@ class PontosPassivosRepository {
             "A pontuação não pode ser negativa."
         }
 
-        supabase
+        supabaseClient
             .from("pontos_passivos_cargos")
             .update({
                 set("pontos_semanais", pontos)
@@ -57,7 +57,7 @@ class PontosPassivosRepository {
     }
 
     suspend fun creditarPontosSemanais(): Int {
-        return supabase
+        return supabaseClient
             .postgrest
             .rpc("lancar_pontos_passivos_semana")
             .decodeAs<Int>()

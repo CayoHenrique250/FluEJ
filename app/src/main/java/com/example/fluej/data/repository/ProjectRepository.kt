@@ -1,7 +1,11 @@
-package com.example.fluej.data
+package com.example.fluej.data.repository
 
 import android.util.Log
 import androidx.room.withTransaction
+import com.example.fluej.data.AppDatabase
+import com.example.fluej.data.model.Project
+import com.example.fluej.data.model.ProjectMember
+import com.example.fluej.data.supabaseClient
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CancellationException
 
@@ -31,7 +35,7 @@ class ProjectRepository(private val db: AppDatabase) {
     suspend fun sincronizarPendentes() {
         dao.getProjetosNaoSincronizados().forEach { projeto ->
             try {
-                supabase.postgrest["projetos"].upsert(projeto)
+                supabaseClient.postgrest["projetos"].upsert(projeto)
                 dao.updateProject(projeto.copy(isSynced = true))
             } catch (e: CancellationException) {
                 throw e
@@ -41,7 +45,7 @@ class ProjectRepository(private val db: AppDatabase) {
         }
         dao.getVinculosNaoSincronizados().forEach { vinculo ->
             try {
-                supabase.postgrest["projeto_membros"].upsert(vinculo)
+                supabaseClient.postgrest["projeto_membros"].upsert(vinculo)
                 dao.updateVinculo(vinculo.copy(isSynced = true))
             } catch (e: CancellationException) {
                 throw e
@@ -53,13 +57,13 @@ class ProjectRepository(private val db: AppDatabase) {
 
     suspend fun baixarDoSupabase() {
         try {
-            val projetos = supabase.postgrest["projetos"].select().decodeList<Project>()
+            val projetos = supabaseClient.postgrest["projetos"].select().decodeList<Project>()
             val projetosPendentes = dao.getProjetosNaoSincronizados().map { it.id }.toSet()
             dao.insertProjects(
                 projetos.filter { it.id !in projetosPendentes }.map { it.copy(isSynced = true) }
             )
 
-            val vinculos = supabase.postgrest["projeto_membros"].select().decodeList<ProjectMember>()
+            val vinculos = supabaseClient.postgrest["projeto_membros"].select().decodeList<ProjectMember>()
             val vinculosPendentes = dao.getVinculosNaoSincronizados()
                 .map { it.projectId to it.memberId }.toSet()
             dao.insertVinculos(

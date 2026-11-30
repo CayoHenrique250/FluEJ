@@ -6,9 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.fluej.data.ActivityRepository
+import com.example.fluej.data.repository.ActivityRepository
 import com.example.fluej.data.AppDatabase
-import com.example.fluej.data.MemberRepository
+import com.example.fluej.data.repository.MemberRepository
 import com.example.fluej.data.Perfil
 import com.example.fluej.data.Session
 import com.example.fluej.ui.membros.Membro

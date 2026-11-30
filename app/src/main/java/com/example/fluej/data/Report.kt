@@ -1,5 +1,7 @@
 package com.example.fluej.data
 
+import com.example.fluej.data.model.Activity
+import com.example.fluej.data.model.Member
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date

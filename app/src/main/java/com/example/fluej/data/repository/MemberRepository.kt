@@ -1,6 +1,9 @@
-package com.example.fluej.data
+package com.example.fluej.data.repository
 
 import android.util.Log
+import com.example.fluej.data.dao.MemberDao
+import com.example.fluej.data.model.Member
+import com.example.fluej.data.supabaseClient
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CancellationException
 
@@ -22,7 +25,7 @@ class MemberRepository(
 
     suspend fun baixarDoSupabase() {
         try {
-            val remotos = supabase
+            val remotos = supabaseClient
                 .postgrest["members"]
                 .select()
                 .decodeList<Member>()
@@ -56,7 +59,7 @@ class MemberRepository(
 
     private suspend fun enviarParaSupabase(member: Member): Boolean {
         return try {
-            supabase.postgrest["members"].upsert(member)
+            supabaseClient.postgrest["members"].upsert(member)
             memberDao.updateMember(member.copy(isSynced = true))
             true
         } catch (e: CancellationException) {
