@@ -35,6 +35,11 @@ class MemberRepository(
                 .map { it.id }
                 .toSet()
 
+            val remotos = supabaseClient
+                .postgrest["members"]
+                .select{ filter { isIn("id", pendentes.toList()) } }
+                .decodeList<Member>()
+
             memberDao.insertAll(
                 remotos
                     .filter { it.id !in pendentes }
