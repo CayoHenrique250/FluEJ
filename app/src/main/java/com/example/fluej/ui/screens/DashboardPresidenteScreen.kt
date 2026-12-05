@@ -36,6 +36,7 @@ import com.example.fluej.ui.viewmodels.DashboardPresidenteViewModel
 import java.text.NumberFormat
 import java.util.Locale
 import androidx.compose.ui.Alignment
+import androidx.compose.runtime.collectAsState
 
 @Composable
 fun DashboardPresidenteScreen(
@@ -46,16 +47,18 @@ fun DashboardPresidenteScreen(
 ) {
     LaunchedEffect(Unit) { viewModel.atualizar() }
 
+    val uiState by viewModel.uiState.collectAsState()
+
     DashboardPresidenteConteudo(
-        totalMembros = viewModel.totalMembros,
-        totalProjetos = viewModel.totalProjetos,
-        totalPontos = viewModel.totalPontos,
-        totalHoras = viewModel.totalHoras,
-        desempenho = viewModel.desempenho,
-        ranking = viewModel.ranking,
-        carregando = viewModel.carregando,
-        usandoCache = viewModel.usandoCache,
-        erro = viewModel.erro,
+        totalMembros = uiState.totalMembros,
+        totalProjetos = uiState.totalProjetos,
+        totalPontos = uiState.totalPontos,
+        totalHoras = uiState.totalHoras,
+        desempenho = uiState.desempenho,
+        ranking = uiState.ranking,
+        carregando = uiState.carregando,
+        usandoCache = uiState.usandoCache,
+        erro = uiState.erro,
         onNavigateToRegister = onNavigateToRegister,
         onNavigateBottomBar = onNavigateBottomBar,
         onLogout = onLogout
