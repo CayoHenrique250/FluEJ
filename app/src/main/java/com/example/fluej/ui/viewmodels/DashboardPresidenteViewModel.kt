@@ -14,12 +14,13 @@ import com.example.fluej.data.api.RankingItemDto
 import com.example.fluej.data.sampleDataDesempenho
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-
+import com.example.fluej.data.repository.DashboardRepository
 class DashboardPresidenteViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val dao = AppDatabase.getDatabase(application).desempenhoDao()
-    private val apiRepository = ApiRepository(AppDatabase.getDatabase(application).apiCacheDao())
-
+    private val repository = DashboardRepository(
+        desempenhoDao = AppDatabase.getDatabase(application).desempenhoDao(),
+        apiRepository = ApiRepository(AppDatabase.getDatabase(application).apiCacheDao())
+    )
     var desempenho by mutableStateOf<List<DesempenhoMensal>>(emptyList())
         private set
 
@@ -51,14 +52,11 @@ class DashboardPresidenteViewModel(application: Application) : AndroidViewModel(
         viewModelScope.launch {
             carregando = true
             try {
-                if (dao.count() == 0) {
-                    dao.insertAll(sampleDataDesempenho)
-                }
-                val registros = dao.findAll()
+                val registros = repository.desempenhoMensal()
                 desempenho = registros
                 totalProjetos = registros.lastOrNull()?.projetosAtivos ?: 0
 
-                val resultado = apiRepository.ranking("desc")
+                val resultado = repository.ranking()
                 val itens = resultado.dados.itens
                 ranking = itens
                 totalMembros = itens.size

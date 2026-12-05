@@ -61,7 +61,7 @@ fun DashboardPresidenteScreen(
         onLogout = onLogout
     )
 }
-
+private const val RANKING_RESUMIDO = 3
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DashboardPresidenteConteudo(
@@ -80,6 +80,7 @@ private fun DashboardPresidenteConteudo(
 ) {
     val formatoInteiro = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"))
     var desempenhoExpandido by remember { mutableStateOf(false) }
+    var rankingExpandido by remember { mutableStateOf(false) }
     val maxPontos = ranking.maxOfOrNull { it.pontos } ?: 0
 
     Scaffold(
@@ -216,11 +217,22 @@ private fun DashboardPresidenteConteudo(
                     )
                 }
             } else {
-                ranking.takeLast(3).reversed().forEach { item ->
+                val rankingVisivel = if (rankingExpandido) ranking.reversed() else ranking.takeLast(RANKING_RESUMIDO).reversed()
+                rankingVisivel.forEach { item ->
                     LinhaRanking(nome = item.nome, pontos = item.pontos, maximo = maxPontos)
                 }
+                if (ranking.size > RANKING_RESUMIDO) {
+                    Text(
+                        text = if (rankingExpandido) "Ver menos" else "Ver mais",
+                        fontSize = 12.sp,
+                        color = TextPrimary,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .clickable { rankingExpandido = !rankingExpandido }
+                    )
+                }
             }
-
             Text(
                 text = "Ações rápidas",
                 fontWeight = FontWeight.Bold,

@@ -16,10 +16,14 @@ import com.example.fluej.data.MemberRepository
 import com.example.fluej.data.Periodo
 import com.example.fluej.data.ReportDates
 import kotlinx.coroutines.CancellationException
-
+import com.example.fluej.data.api.ApiRepository
+import com.example.fluej.data.repository.DashboardRepository
 class DashboardOrientadorViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val dao = AppDatabase.getDatabase(application).desempenhoDao()
+    private val repository = DashboardRepository(
+        desempenhoDao = AppDatabase.getDatabase(application).desempenhoDao(),
+        apiRepository = ApiRepository(AppDatabase.getDatabase(application).apiCacheDao())
+    )
     private val memberRepository = MemberRepository(AppDatabase.getDatabase(application).memberDao())
     private val activityRepository = ActivityRepository(AppDatabase.getDatabase(application).activityDao())
 
@@ -48,10 +52,7 @@ class DashboardOrientadorViewModel(application: Application) : AndroidViewModel(
         viewModelScope.launch {
             carregando = true
             try {
-                if (dao.count() == 0) {
-                    dao.insertAll(sampleDataDesempenho)
-                }
-                val registros = dao.findAll()
+                val registros = repository.desempenhoMensal()
                 desempenho = registros
                 totalPontos = registros.sumOf { it.pontos }
                 totalHoras = registros.sumOf { it.horas }
