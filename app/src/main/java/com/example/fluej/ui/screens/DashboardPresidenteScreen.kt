@@ -206,7 +206,7 @@ private fun DashboardPresidenteConteudo(
             }
 
             Text(
-                text = "Membros com baixa pontuação",
+                text = "Ranking de pontuações",
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
                 color = TextPrimary
@@ -220,7 +220,7 @@ private fun DashboardPresidenteConteudo(
                     )
                 }
             } else {
-                val rankingVisivel = if (rankingExpandido) ranking.reversed() else ranking.takeLast(RANKING_RESUMIDO).reversed()
+                val rankingVisivel = if (rankingExpandido) ranking else ranking.take(RANKING_RESUMIDO)
                 rankingVisivel.forEach { item ->
                     LinhaRanking(nome = item.nome, pontos = item.pontos, maximo = maxPontos)
                 }
