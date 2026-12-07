@@ -21,6 +21,9 @@ interface MemberDao {
     @Query("SELECT * FROM members")
     suspend fun getAllMembers(): List<Member>
 
+    @Query("SELECT * FROM members WHERE id = :memberId")
+    suspend fun getMemberById(memberId: String): Member?
+
     @Query("SELECT * FROM members WHERE isSynced = 0")
     suspend fun getMembrosNaoSincronizados(): List<Member>
 }

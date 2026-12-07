@@ -13,6 +13,9 @@ class MemberRepository(
     suspend fun getMembrosLocais(): List<Member> =
         memberDao.getAllMembers()
 
+    suspend fun getLocalMember(memberId: String): Member?=
+        memberDao.getMemberById(memberId)
+
     suspend fun adicionarMembro(member: Member) {
         memberDao.insertMember(member)
         enviarParaSupabase(member)
@@ -25,11 +28,6 @@ class MemberRepository(
 
     suspend fun baixarDoSupabase() {
         try {
-            val remotos = supabaseClient
-                .postgrest["members"]
-                .select()
-                .decodeList<Member>()
-
             val pendentes = memberDao
                 .getMembrosNaoSincronizados()
                 .map { it.id }
