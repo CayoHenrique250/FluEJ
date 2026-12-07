@@ -25,7 +25,7 @@ import com.example.fluej.ui.theme.TextPrimary
 import com.example.fluej.ui.theme.TextSecondary
 
 @Composable
-fun StatCard(valor: String, rotulo: String, modifier: Modifier = Modifier) {
+fun StatCard(value: String, label: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
@@ -45,8 +45,8 @@ fun StatCard(valor: String, rotulo: String, modifier: Modifier = Modifier) {
                     .background(GrayBorder, RoundedCornerShape(6.dp))
             )
             Column {
-                Text(valor, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Text(rotulo, fontSize = 10.sp, color = TextSecondary)
+                Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(label, fontSize = 10.sp, color = TextSecondary)
             }
         }
     }

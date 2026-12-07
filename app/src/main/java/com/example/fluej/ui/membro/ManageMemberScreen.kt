@@ -332,11 +332,11 @@ fun ScoreTab (
         ) {
             gridItems(
                 items = scoresList,
-                key = { it.rotulo }
+                key = { it.label }
             ) {
                 stat -> StatCard(
-                    valor = stat.valor,
-                    rotulo = stat.rotulo,
+                    value = stat.value,
+                    label = stat.label,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
