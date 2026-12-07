@@ -597,13 +597,6 @@ private fun DocumentPage (document: Document) {
     }
 }
 
-private data class PointsHistoryItem(
-    val id: Int,
-    val points: Int,
-    val reason: String,
-    val date: String
-)
-
 @Composable
 private fun PointsHistoryTab(
     pointsHistoryList: List<PointsHistoryItem>
