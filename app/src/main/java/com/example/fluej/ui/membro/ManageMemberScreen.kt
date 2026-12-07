@@ -311,14 +311,9 @@ private fun PersonalDataTab () {
     }
 }
 
-data class ScoreItem(
-    val rotulo: String,
-    val valor: String
-);
-
 @Composable
 fun ScoreTab (
-    scoresList: List<ScoreItem>
+    scoresList: List<ScoreDashboardItem>
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
