@@ -1,11 +1,13 @@
 package com.example.fluej.data.repository
 
 import android.util.Log
+import androidx.room.Query
 import androidx.room.withTransaction
 import com.example.fluej.data.AppDatabase
 import com.example.fluej.data.model.Project
 import com.example.fluej.data.model.ProjectMember
 import com.example.fluej.data.supabaseClient
+import com.example.fluej.ui.membro.ProjectName
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CancellationException
 
@@ -30,6 +32,9 @@ class ProjectRepository(private val db: AppDatabase) {
 
     suspend fun getProjetosDoMembro(memberId: String): List<Project> =
         dao.getProjectsByMember(memberId)
+
+    suspend fun getProjectNamesByIds(ids: List<String>): List<ProjectName> =
+        dao.getProjectNamesByIds(ids)
 
 
     suspend fun sincronizarPendentes() {
