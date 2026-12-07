@@ -1,8 +1,7 @@
-package com.example.fluej.ui.screens
+package com.example.fluej.ui.membro
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -28,26 +26,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -58,83 +51,52 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
 import com.example.fluej.ui.components.StatCard
+import com.example.fluej.ui.membros.MemberLong
 import com.example.fluej.ui.theme.FluEJTheme
+import com.example.fluej.ui.viewmodels.ManageMemberViewModel
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.lazy.grid.items as gridItems
+
+data class Document(
+    val id: Int,
+    val title: String,
+    val attached: Boolean = false,
+    val attachedBy: String? = null,
+    val attachedAt: String? = null
+)
 
 @Composable
 fun ManageMembersScreen(
+    memberId: String = "",
     onBack: () -> Unit = {},
-    onNavigateBottomBar: (String) -> Unit = {}
+    onNavigateBottomBar: (String) -> Unit = {},
+    viewModel: ManageMemberViewModel = viewModel()
 ) {
-    val active = true
+    LaunchedEffect(memberId) {
+        viewModel.update(memberId)
+    }
+
     val tabs = listOf("Dados", "Pontuação", "Documentos", "Histórico")
+
     val coroutineScope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { tabs.size })
+
     val selectedTabIndex = remember { derivedStateOf { pagerState.currentPage } }
+
     val selectedDocumentId = rememberSaveable { mutableStateOf<Int?>(null) }
     val isDocumentOpen = pagerState.currentPage == 2 && selectedDocumentId.value != null
-    val statsList = listOf(
-        ScoreItem( rotulo = "Pontos ativos", valor = "150" ),
-        ScoreItem( rotulo = "Pontos passivos", valor = "40" ),
-        ScoreItem( rotulo = "Total de pontos", valor = "190" ),
-        ScoreItem( rotulo = "Horas acumuladas", valor = "16h" )
-    )
-    val pointsHistoryList = listOf(
-        PointsHistoryItem(
-            id = 1,
-            points = 20,
-            reason = "Projeto xxxx",
-            date = "15/08/2026"
-        ),
-        PointsHistoryItem(
-            id = 2,
-            points = 20,
-            reason = "Projeto xxxx",
-            date = "15/08/2026"
-        ),
-        PointsHistoryItem(
-            id = 3,
-            points = 20,
-            reason = "Projeto xxxx",
-            date = "15/08/2026"
-        ),
-        PointsHistoryItem(
-            id = 4,
-            points = 20,
-            reason = "Projeto xxxx",
-            date = "15/08/2026"
-        ),
-        PointsHistoryItem(
-            id = 5,
-            points = 20,
-            reason = "Projeto xxxx",
-            date = "15/08/2026"
-        ),
-        PointsHistoryItem(
-            id = 6,
-            points = 20,
-            reason = "Projeto xxxx",
-            date = "15/08/2026"
-        ),
-        PointsHistoryItem(
-            id = 7,
-            points = 20,
-            reason = "Projeto xxxx",
-            date = "15/08/2026"
-        )
-    )
-    val documentsList = listOf(
+
+    val documents = listOf(
         Document(
             id = 1,
             title = "Termo de voluntariado",
@@ -154,7 +116,7 @@ fun ManageMembersScreen(
     Scaffold(
        bottomBar = {
            BottomNavBar(
-               selectedTab = Screen.ManageMembersScreen.route,
+               selectedTab = Screen.ManageMember.route,
                onNavigate = onNavigateBottomBar
            )
        }
@@ -196,25 +158,31 @@ fun ManageMembersScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.AccountCircle,
-                        contentDescription = "Avatar de Anninha Clarinha",
+                        contentDescription = "Avatar de ${viewModel.member?.name ?: "usuário"}",
                         modifier = Modifier.size(60.dp),
                         tint = Color.Black
                     )
                     Spacer(Modifier.width(4.dp))
                     Column {
-                        Text("Anninha Clarinha", fontWeight = FontWeight.Bold)
-                        Text("Gestor(a) RH", fontSize = 14.sp)
+                        Text(
+                            viewModel.member?.name ?: "Nome do usuário",
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "${viewModel.member?.role ?: "Cargo"} | ${viewModel.member?.department ?: "Setor"}",
+                            fontSize = 14.sp
+                        )
                     }
                 }
                 Spacer(Modifier.width(40.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Circle,
-                        contentDescription = "Usuário " + if (active) "ativo" else "inativo",
+                        contentDescription = "Usuário " + if (viewModel.active) "ativo" else "inativo",
                         modifier = Modifier.size(12.dp),
-                        tint = if (active) Color(0xFF00BF63) else Color.Red
+                        tint = if (viewModel.active) Color(0xFF00BF63) else Color.Red
                     )
-                    Text(if (active) "Ativo" else "Inativo", fontSize = 14.sp)
+                    Text(if (viewModel.active) "Ativo" else "Inativo", fontSize = 14.sp)
                 }
                 Spacer(Modifier.width(40.dp))
             }
@@ -264,23 +232,23 @@ fun ManageMembersScreen(
                         .padding(all = 12.dp)
                 ) {
                     when (page) {
-                        0 -> PersonalDataTab()
-                        1 -> ScoreTab(scoresList = statsList)
+                        0 -> PersonalDataTab(member = viewModel.member)
+                        1 -> ScoreTab(scoresList = viewModel.scoreDashboardItems)
                         2 -> {
-                            val selectedDocument = documentsList.find {
+                            val selectedDocument = documents.find {
                                 it.id == selectedDocumentId.value
                             }
 
                             if (selectedDocument == null) {
                                 DocumentsTab(
-                                    documents = documentsList,
+                                    documents = documents,
                                     setDocumentId = { id -> selectedDocumentId.value = id }
                                 )
                             } else {
                                 DocumentPage(document = selectedDocument)
                             }
                         }
-                        3 -> PointsHistoryTab(pointsHistoryList = pointsHistoryList)
+                        3 -> PointsHistoryTab(pointsHistoryList = viewModel.pointsHistoryItems)
                     }
                 }
             }
@@ -289,24 +257,36 @@ fun ManageMembersScreen(
 }
 
 @Composable
-private fun PersonalDataTab () {
+private fun PersonalDataTab (member: MemberLong? = null) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        PersonalDataBox(
+        PersonalDataBox (
             title = "Dados pessoais"
         ) {
-            PersonalDataRow(title = "CPF:", value = "000.000.000-00")
-            PersonalDataRow(title = "Data de nascimento:", value = "13/04/2004")
-            PersonalDataRow(title = "E-mail:", value = "anninhapancadao@gmail.com")
-            PersonalDataRow(title = "Telefone:", value = "(82) 9 9999-9999")
+            PersonalDataRow(
+                title = "CPF:",
+                value = member?.cpf ?: "-"
+            )
+            PersonalDataRow(
+                title = "Data de nascimento:",
+                value = member?.birthDate ?: "-"
+            )
+            PersonalDataRow(
+                title = "E-mail:",
+                value = member?.email ?: "-"
+            )
+            PersonalDataRow(
+                title = "Telefone:",
+                value = member?.phone ?: "-"
+            )
         }
         PersonalDataBox(
             title = "Cargo e setor"
         ) {
-            PersonalDataRow(title = "Cargo:", value = "Gestor(a) de RH")
-            PersonalDataRow(title = "Setor:", value = "RH")
+            PersonalDataRow(title = "Cargo:", value = member?.role ?: "-")
+            PersonalDataRow(title = "Setor:", value = member?.department ?: "-")
         }
     }
 }
@@ -339,14 +319,6 @@ fun ScoreTab (
     }
 }
 
-private data class Document(
-    val id: Int,
-    val title: String,
-    val attached: Boolean = false,
-    val attachedBy: String? = null,
-    val attachedAt: String? = null
-)
-
 @Composable
 private fun DocumentsTab (documents: List<Document>, setDocumentId: (Int) -> Unit) {
     Column(
@@ -365,10 +337,12 @@ private fun DocumentsTab (documents: List<Document>, setDocumentId: (Int) -> Uni
                 items(
                     items = documents,
                     key = { it.title }
-                ) { item -> DocumentCard(
-                    document = item,
-                    setDocumentId = { id -> setDocumentId(id) }
-                ) }
+                ) { item ->
+                    DocumentCard (
+                        document = item,
+                        setDocumentId = { id -> setDocumentId(id) }
+                    )
+                }
             }
         }
         Column(
@@ -385,111 +359,6 @@ private fun DocumentsTab (documents: List<Document>, setDocumentId: (Int) -> Uni
                     key = { it.title }
                 ) { item -> DownloadDocumentCard(document = item) }
             }
-        }
-    }
-}
-
-@Composable
-private fun DocumentCard (document: Document, setDocumentId: (Int) -> Unit) {
-    Button (
-        onClick = { setDocumentId(document.id) },
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(width = 1.dp, color = Color.Gray),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-        colors = ButtonColors(
-            containerColor = Color.White,
-            contentColor = Color.Black,
-            disabledContentColor = Color.Gray,
-            disabledContainerColor = Color.LightGray
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column (
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = document.title,
-                    fontWeight = FontWeight.Bold)
-                Row (horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.IosShare,
-                        contentDescription = "Ícone de compartilhamento do iOS",
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = if (document.attached) "Anexado" else "Pendente",
-                        fontWeight = FontWeight.Normal,
-                    )
-                }
-            }
-            Image(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = "Ícone de seta para a direita",
-                modifier = Modifier
-                    .height(32.dp)
-                    .width(12.dp),
-                contentScale = ContentScale.Crop,
-                colorFilter = ColorFilter.tint(color = Color.LightGray)
-            )
-        }
-    }
-}
-
-@Composable
-private fun DownloadDocumentCard (document: Document) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .background(color = Color.White)
-            .border(
-                border = BorderStroke(1.dp, Color.Gray),
-                shape = RoundedCornerShape(8.dp)
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Description,
-            contentDescription = "Ícone de documento",
-            modifier = Modifier.size(32.dp)
-        )
-        Column (verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = document.title,
-                fontWeight = FontWeight.Bold
-            )
-            Column (
-                modifier = Modifier.padding(horizontal = 4.dp),
-            ) {
-                Text(
-                    text = "Anexado por ${document.attachedBy}",
-                    fontSize = 10.sp,
-                    lineHeight = 16.sp
-                )
-                Text(
-                    text = "Anexado em ${document.attachedAt}",
-                    fontSize = 10.sp,
-                    lineHeight = 16.sp
-                )
-            }
-        }
-        Spacer(modifier = Modifier.weight(1f))
-        IconButton(
-            onClick = {}
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Download,
-                contentDescription = "Ícone de download",
-                modifier = Modifier.size(32.dp)
-            )
         }
     }
 }
@@ -609,7 +478,7 @@ private fun PointsHistoryTab(
         LazyColumn {
             items(
                 items = pointsHistoryList,
-                key = { "${it.id} - ${it.date} - ${it.reason} - ${it.points} pts" }
+                key = { "${it.id} - ${it.date} - ${it.project ?: "Passivos"} - ${it.points} pts" }
             ) {
                 item -> Column(
                     modifier = Modifier
@@ -637,9 +506,7 @@ private fun PointsHistoryTab(
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(
-                        text = item.reason
-                    )
+                    Text(text = item.project ?: "Passivos")
                     Text(
                         text = item.date,
                         fontSize = 12.sp,
