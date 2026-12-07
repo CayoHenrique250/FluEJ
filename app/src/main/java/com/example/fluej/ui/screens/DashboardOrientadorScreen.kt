@@ -37,7 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextDecoration
 import com.example.fluej.ui.viewmodels.RankingItem
-
+import androidx.compose.runtime.collectAsState
 @Composable
 fun DashboardOrientadorScreen(
     onNavigateBottomBar: (String) -> Unit,
@@ -46,14 +46,16 @@ fun DashboardOrientadorScreen(
 ) {
     LaunchedEffect(Unit) { viewModel.atualizar() }
 
+    val uiState by viewModel.uiState.collectAsState()
+
     DashboardOrientadorConteudo(
-        totalMembros = viewModel.totalMembros,
-        totalProjetos = viewModel.totalProjetos,
-        totalPontos = viewModel.totalPontos,
-        totalHoras = viewModel.totalHoras,
-        desempenho = viewModel.desempenho,
-        ranking = viewModel.ranking,
-        carregando = viewModel.carregando,
+        totalMembros = uiState.totalMembros,
+        totalProjetos = uiState.totalProjetos,
+        totalPontos = uiState.totalPontos,
+        totalHoras = uiState.totalHoras,
+        desempenho = uiState.desempenho,
+        ranking = uiState.ranking,
+        carregando = uiState.carregando,
         onNavigateBottomBar = onNavigateBottomBar,
         onLogout = onLogout
     )

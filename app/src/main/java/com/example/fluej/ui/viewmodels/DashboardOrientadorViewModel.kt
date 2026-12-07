@@ -16,47 +16,36 @@ import com.example.fluej.data.repository.MemberRepository
 import com.example.fluej.data.Periodo
 import com.example.fluej.data.ReportDates
 import kotlinx.coroutines.CancellationException
-
+import com.example.fluej.data.api.ApiRepository
+import com.example.fluej.data.repository.DashboardRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 class DashboardOrientadorViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val dao = AppDatabase.getDatabase(application).desempenhoDao()
+    private val repository = DashboardRepository(
+        desempenhoDao = AppDatabase.getDatabase(application).desempenhoDao(),
+        apiRepository = ApiRepository(AppDatabase.getDatabase(application).apiCacheDao())
+    )
     private val memberRepository = MemberRepository(AppDatabase.getDatabase(application).memberDao())
     private val activityRepository = ActivityRepository(AppDatabase.getDatabase(application).activityDao())
 
-    var ranking by mutableStateOf<List<RankingItem>>(emptyList())
-        private set
-
-    var desempenho by mutableStateOf<List<DesempenhoMensal>>(emptyList())
-        private set
-
-    var totalMembros by mutableStateOf(0)
-        private set
-
-    var totalProjetos by mutableStateOf(0)
-        private set
-
-    var totalPontos by mutableStateOf(0)
-        private set
-
-    var totalHoras by mutableStateOf(0.0)
-        private set
-
-    var carregando by mutableStateOf(false)
-        private set
-
+    private val _uiState = MutableStateFlow(DashboardOrientadorUiState())
+    val uiState = _uiState.asStateFlow()
     fun atualizar() {
         viewModelScope.launch {
-            carregando = true
+            _uiState.update { estado -> estado.copy(carregando = true) }
             try {
-                if (dao.count() == 0) {
-                    dao.insertAll(sampleDataDesempenho)
+                val registros = repository.desempenhoMensal()
+                _uiState.update { estado ->
+                    estado.copy(
+                        desempenho = registros,
+                        totalPontos = registros.sumOf { it.pontos },
+                        totalHoras = registros.sumOf { it.horas },
+                        totalMembros = registros.lastOrNull()?.membrosAtivos ?: 0,
+                        totalProjetos = registros.lastOrNull()?.projetosAtivos ?: 0
+                    )
                 }
-                val registros = dao.findAll()
-                desempenho = registros
-                totalPontos = registros.sumOf { it.pontos }
-                totalHoras = registros.sumOf { it.horas }
-                totalMembros = registros.lastOrNull()?.membrosAtivos ?: 0
-                totalProjetos = registros.lastOrNull()?.projetosAtivos ?: 0
                 carregarRanking()
                 try {
                     memberRepository.baixarDoSupabase()
@@ -67,10 +56,8 @@ class DashboardOrientadorViewModel(application: Application) : AndroidViewModel(
                 } catch (e: Exception) {
                     Log.e("ApiErro", "Ranking: ${e.message}", e)
                 }
-            }
-
-            finally {
-                carregando = false
+            } finally {
+                _uiState.update { estado -> estado.copy(carregando = false) }
             }
         }
     }
@@ -83,8 +70,9 @@ class DashboardOrientadorViewModel(application: Application) : AndroidViewModel(
             .groupBy { it.memberId }
             .mapValues { (_, lista) -> lista.sumOf { it.pontos } }
 
-        ranking = membros
+        val rankingCalculado = membros
             .map { RankingItem(it.nome, pontosPorMembro[it.id] ?: 0) }
             .sortedWith(compareByDescending<RankingItem> { it.pontos }.thenBy { it.nome.lowercase() })
+        _uiState.update { estado -> estado.copy(ranking = rankingCalculado) }
     }
 }

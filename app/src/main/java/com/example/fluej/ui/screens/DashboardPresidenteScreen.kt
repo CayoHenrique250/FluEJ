@@ -36,6 +36,7 @@ import com.example.fluej.ui.viewmodels.DashboardPresidenteViewModel
 import java.text.NumberFormat
 import java.util.Locale
 import androidx.compose.ui.Alignment
+import androidx.compose.runtime.collectAsState
 
 @Composable
 fun DashboardPresidenteScreen(
@@ -46,22 +47,24 @@ fun DashboardPresidenteScreen(
 ) {
     LaunchedEffect(Unit) { viewModel.atualizar() }
 
+    val uiState by viewModel.uiState.collectAsState()
+
     DashboardPresidenteConteudo(
-        totalMembros = viewModel.totalMembros,
-        totalProjetos = viewModel.totalProjetos,
-        totalPontos = viewModel.totalPontos,
-        totalHoras = viewModel.totalHoras,
-        desempenho = viewModel.desempenho,
-        ranking = viewModel.ranking,
-        carregando = viewModel.carregando,
-        usandoCache = viewModel.usandoCache,
-        erro = viewModel.erro,
+        totalMembros = uiState.totalMembros,
+        totalProjetos = uiState.totalProjetos,
+        totalPontos = uiState.totalPontos,
+        totalHoras = uiState.totalHoras,
+        desempenho = uiState.desempenho,
+        ranking = uiState.ranking,
+        carregando = uiState.carregando,
+        usandoCache = uiState.usandoCache,
+        erro = uiState.erro,
         onNavigateToRegister = onNavigateToRegister,
         onNavigateBottomBar = onNavigateBottomBar,
         onLogout = onLogout
     )
 }
-
+private const val RANKING_RESUMIDO = 3
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DashboardPresidenteConteudo(
@@ -80,6 +83,7 @@ private fun DashboardPresidenteConteudo(
 ) {
     val formatoInteiro = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"))
     var desempenhoExpandido by remember { mutableStateOf(false) }
+    var rankingExpandido by remember { mutableStateOf(false) }
     val maxPontos = ranking.maxOfOrNull { it.pontos } ?: 0
 
     Scaffold(
@@ -202,7 +206,7 @@ private fun DashboardPresidenteConteudo(
             }
 
             Text(
-                text = "Membros com baixa pontuação",
+                text = "Ranking de pontuações",
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
                 color = TextPrimary
@@ -216,11 +220,22 @@ private fun DashboardPresidenteConteudo(
                     )
                 }
             } else {
-                ranking.takeLast(3).reversed().forEach { item ->
+                val rankingVisivel = if (rankingExpandido) ranking else ranking.take(RANKING_RESUMIDO)
+                rankingVisivel.forEach { item ->
                     LinhaRanking(nome = item.nome, pontos = item.pontos, maximo = maxPontos)
                 }
+                if (ranking.size > RANKING_RESUMIDO) {
+                    Text(
+                        text = if (rankingExpandido) "Ver menos" else "Ver mais",
+                        fontSize = 12.sp,
+                        color = TextPrimary,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .clickable { rankingExpandido = !rankingExpandido }
+                    )
+                }
             }
-
             Text(
                 text = "Ações rápidas",
                 fontWeight = FontWeight.Bold,
