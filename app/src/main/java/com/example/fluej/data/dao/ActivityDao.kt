@@ -21,6 +21,9 @@ interface ActivityDao {
     @Query("SELECT * FROM atividades WHERE data BETWEEN :inicio AND :fim")
     suspend fun getPorPeriodo(inicio: String, fim: String): List<Activity>
 
+    @Query("SELECT * FROM atividades WHERE memberId = :memberId AND data BETWEEN :start AND :end")
+    suspend fun getMemberPointsByPeriod(memberId: String, start: String, end: String): List<Activity>
+
     @Query("SELECT * FROM atividades WHERE isSynced = 0")
     suspend fun getNaoSincronizadas(): List<Activity>
 }

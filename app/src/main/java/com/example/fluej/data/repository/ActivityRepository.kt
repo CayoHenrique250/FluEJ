@@ -16,6 +16,14 @@ class ActivityRepository(private val dao: ActivityDao) {
         return dao.getPorPeriodo(inicio, fim)
     }
 
+    suspend fun getMemberPointsByPeriod(
+        memberId: String,
+        start: String,
+        end: String
+    ): List<Activity> {
+        return dao.getMemberPointsByPeriod(memberId, start, end)
+    }
+
     suspend fun adicionarAtividade(atividade: Activity): Boolean {
         dao.insertActivity(atividade)
         return enviar(atividade)
@@ -29,14 +37,14 @@ class ActivityRepository(private val dao: ActivityDao) {
 
     suspend fun baixarDoSupabase() {
         try {
-            val remotas = supabaseClient
-                .postgrest["atividades"]
-                .select()
-                .decodeList<Activity>()
-
             val pendentes = dao.getNaoSincronizadas()
                 .map { it.id }
                 .toSet()
+
+            val remotas = supabaseClient
+                .postgrest["atividades"]
+                .select { filter { isIn ("id", pendentes.toList()) } }
+                .decodeList<Activity>()
 
             dao.insertAll(
                 remotas
