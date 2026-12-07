@@ -24,7 +24,7 @@ import com.example.fluej.ui.pontos.TelaPontosScreen
 import com.example.fluej.ui.membros.TelaInativarMembroScreen
 import com.example.fluej.ui.screens.DashboardPresidenteScreen
 import com.example.fluej.ui.pontos.TelaRegistrarPontosScreen
-import com.example.fluej.ui.screens.ManageMembersScreen
+import com.example.fluej.ui.membro.ManageMembersScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.example.fluej.ui.membros.TelaDesempenhoScreen
@@ -40,10 +40,12 @@ sealed class Screen(val route: String) {
     object Members : Screen("members")
     object InativarMembro : Screen("inativar_membro")
     object RegistrarPontos : Screen("registrar_pontos")
-    object ManageMembersScreen : Screen("manage_members")
+    object ManageMember : Screen("manage_member/{memberId}") {
+        fun getRoute(memberId: String) = "manage_member/$memberId"
+    }
     object Desempenho : Screen("desempenho/{membroId}") {
-    fun criarRota(membroId: String) = "desempenho/$membroId"
-}
+        fun criarRota(membroId: String) = "desempenho/$membroId"
+    }
 }
 
 private object Acesso {
@@ -196,7 +198,13 @@ fun AppNavigation() {
                     Screen.Desempenho.criarRota(membro.id)
                 )
             }, */
-            onMembroClick = { navController.navigate(Screen.ManageMembersScreen.route) },
+            onMembroClick = {
+                member -> navController.navigate(
+                    Screen.ManageMember.getRoute(
+                        member.id
+                    )
+                )
+            },
             onNavigateBottomBar = navigateBottomBar
         )
     }
@@ -240,12 +248,23 @@ fun AppNavigation() {
                 )
             }
         }
-        composable(Screen.ManageMembersScreen.route) {
-            Protegida(navController, Acesso.telaMembros) {
-                ManageMembersScreen(
-                    onBack = { navController.popBackStack() },
-                    onNavigateBottomBar = navigateBottomBar
-                )
+        composable(
+            route = Screen.ManageMember.route,
+            arguments = listOf(navArgument("memberId") {
+                type = NavType.StringType
+            })
+        ) {
+            input -> val memberId =
+                input.arguments?.getString("memberId")
+
+            if (memberId != null) {
+                Protegida(navController, Acesso.telaMembros) {
+                    ManageMembersScreen(
+                        memberId = memberId,
+                        onBack = { navController.popBackStack() },
+                        onNavigateBottomBar = navigateBottomBar
+                    )
+                }
             }
         }
     }
