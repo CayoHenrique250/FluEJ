@@ -46,8 +46,7 @@ public fun PersonalDataBox(
                         end = Offset(size.width, size.height),
                         strokeWidth = 1.dp.toPx()
                     )
-                },
-            horizontalArrangement = Arrangement.SpaceBetween
+                }
         ) {
             Text(
                 text = title,
@@ -55,21 +54,6 @@ public fun PersonalDataBox(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
             )
-            IconButton (
-                onClick = {},
-                modifier = Modifier
-                    .size(24.dp)
-                    .padding(end = 8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Edit,
-                    contentDescription = "Editar dados pessoais",
-                    modifier = Modifier
-                        .size(24.dp)
-                        .padding(all = 0.dp),
-                    tint = Color.Black
-                )
-            }
         }
         Column(
             modifier = Modifier
