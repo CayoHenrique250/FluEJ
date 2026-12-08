@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
@@ -38,6 +37,7 @@ import com.example.fluej.ui.viewmodels.DashboardViewModel
 import java.text.NumberFormat
 import java.util.Locale
 import com.example.fluej.ui.components.SinoNotificacoes
+import com.example.fluej.ui.components.StatCard
 
 private const val RANKING_RESUMIDO = 3
 
@@ -115,25 +115,25 @@ fun DashboardRHScreen(
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(
-                    valor = formatoInteiro.format(viewModel.totalMembros),
-                    rotulo = "Membros do setor",
+                    value = formatoInteiro.format(viewModel.totalMembros),
+                    label = "Membros do setor",
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    valor = viewModel.totalProjetos.toString(),
-                    rotulo = "Projetos ativos",
+                    value = viewModel.totalProjetos.toString(),
+                    label = "Projetos ativos",
                     modifier = Modifier.weight(1f)
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(
-                    valor = formatoInteiro.format(viewModel.totalPontos),
-                    rotulo = "Total de pontos",
+                    value = formatoInteiro.format(viewModel.totalPontos),
+                    label = "Total de pontos",
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    valor = formatarHoras(viewModel.totalHoras),
-                    rotulo = "Total de horas",
+                    value = formatarHoras(viewModel.totalHoras),
+                    label = "Total de horas",
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -218,34 +218,6 @@ fun DashboardRHScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-}
-
-@Composable
-private fun StatCard(valor: String, rotulo: String, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = BorderStroke(1.dp, GrayBorder)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .background(GrayBorder, RoundedCornerShape(6.dp))
-            )
-            Column {
-                Text(valor, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Text(rotulo, fontSize = 10.sp, color = TextSecondary)
-            }
         }
     }
 }

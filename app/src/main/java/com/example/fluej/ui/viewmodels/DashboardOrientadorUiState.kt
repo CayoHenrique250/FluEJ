@@ -1,6 +1,6 @@
 package com.example.fluej.ui.viewmodels
 
-import com.example.fluej.data.DesempenhoMensal
+import com.example.fluej.data.model.DesempenhoMensal
 
 data class DashboardOrientadorUiState(
     val ranking: List<RankingItem> = emptyList(),

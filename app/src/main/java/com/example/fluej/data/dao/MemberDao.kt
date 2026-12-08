@@ -1,10 +1,11 @@
-package com.example.fluej.data
+package com.example.fluej.data.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.example.fluej.data.model.Member
 
 @Dao
 interface MemberDao {
@@ -19,6 +20,9 @@ interface MemberDao {
 
     @Query("SELECT * FROM members")
     suspend fun getAllMembers(): List<Member>
+
+    @Query("SELECT * FROM members WHERE id = :memberId")
+    suspend fun getMemberById(memberId: String): Member?
 
     @Query("SELECT * FROM members WHERE isSynced = 0")
     suspend fun getMembrosNaoSincronizados(): List<Member>
