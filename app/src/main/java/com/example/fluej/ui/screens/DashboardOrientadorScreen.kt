@@ -16,7 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.fluej.data.DesempenhoMensal
+import com.example.fluej.data.model.DesempenhoMensal
 import com.example.fluej.data.formatarHoras
 import com.example.fluej.data.sampleDataDesempenho
 import com.example.fluej.navigation.Screen
@@ -36,7 +36,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextDecoration
-import com.example.fluej.ui.theme.GrayHeaderTable
 import com.example.fluej.ui.viewmodels.RankingItem
 import androidx.compose.runtime.collectAsState
 @Composable

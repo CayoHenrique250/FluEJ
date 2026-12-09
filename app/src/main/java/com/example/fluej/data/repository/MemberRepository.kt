@@ -1,6 +1,9 @@
-package com.example.fluej.data
+package com.example.fluej.data.repository
 
 import android.util.Log
+import com.example.fluej.data.dao.MemberDao
+import com.example.fluej.data.model.Member
+import com.example.fluej.data.supabaseClient
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CancellationException
 
@@ -9,6 +12,9 @@ class MemberRepository(
 ) {
     suspend fun getMembrosLocais(): List<Member> =
         memberDao.getAllMembers()
+
+    suspend fun getLocalMember(memberId: String): Member?=
+        memberDao.getMemberById(memberId)
 
     suspend fun adicionarMembro(member: Member) {
         memberDao.insertMember(member)
@@ -22,15 +28,15 @@ class MemberRepository(
 
     suspend fun baixarDoSupabase() {
         try {
-            val remotos = supabase
-                .postgrest["members"]
-                .select()
-                .decodeList<Member>()
-
             val pendentes = memberDao
                 .getMembrosNaoSincronizados()
                 .map { it.id }
                 .toSet()
+
+            val remotos = supabaseClient
+                .postgrest["members"]
+                .select{ filter { isIn("id", pendentes.toList()) } }
+                .decodeList<Member>()
 
             memberDao.insertAll(
                 remotos
@@ -56,7 +62,7 @@ class MemberRepository(
 
     private suspend fun enviarParaSupabase(member: Member): Boolean {
         return try {
-            supabase.postgrest["members"].upsert(member)
+            supabaseClient.postgrest["members"].upsert(member)
             memberDao.updateMember(member.copy(isSynced = true))
             true
         } catch (e: CancellationException) {

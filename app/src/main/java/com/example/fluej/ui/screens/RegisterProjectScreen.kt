@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.fluej.data.Member
+import com.example.fluej.data.model.Member
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
 import com.example.fluej.ui.theme.*

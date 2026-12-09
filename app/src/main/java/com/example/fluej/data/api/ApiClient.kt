@@ -1,7 +1,7 @@
 package com.example.fluej.data.api
 
 import android.util.Log
-import com.example.fluej.data.supabase
+import com.example.fluej.data.supabaseClient
 import io.github.jan.supabase.gotrue.auth
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -24,7 +24,7 @@ object ApiClient {
             .readTimeout(40, TimeUnit.SECONDS)
             .addInterceptor { chain ->
 
-                val token = supabase.auth.currentAccessTokenOrNull()
+                val token = supabaseClient.auth.currentAccessTokenOrNull()
 
                 val request = chain.request().newBuilder().apply {
                     if (!token.isNullOrBlank()) {

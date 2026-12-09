@@ -9,6 +9,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 import com.example.fluej.data.api.ApiCache
 import com.example.fluej.data.api.ApiCacheDao
+import com.example.fluej.data.dao.ActivityDao
+import com.example.fluej.data.dao.DesempenhoDao
+import com.example.fluej.data.dao.MemberDao
+import com.example.fluej.data.dao.ProjectDao
+import com.example.fluej.data.model.Activity
+import com.example.fluej.data.model.DesempenhoMensal
+import com.example.fluej.data.model.Member
+import com.example.fluej.data.model.Project
+import com.example.fluej.data.model.ProjectMember
 
 @Database(
     entities = [

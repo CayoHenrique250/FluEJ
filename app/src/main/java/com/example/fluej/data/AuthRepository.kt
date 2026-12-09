@@ -17,7 +17,7 @@ object AuthRepository {
     suspend fun entrar(emailDigitado: String, senhaDigitada: String): ResultadoLogin {
        
         try {
-            supabase.auth.signInWith(Email) {
+            supabaseClient.auth.signInWith(Email) {
                 email = emailDigitado
                 password = senhaDigitada
             }
@@ -32,9 +32,9 @@ object AuthRepository {
         }
 
         return try {
-            val userId = supabase.auth.currentUserOrNull()?.id
+            val userId = supabaseClient.auth.currentUserOrNull()?.id
             val registro = if (userId == null) null else {
-                supabase.postgrest["perfis"]
+                supabaseClient.postgrest["perfis"]
                     .select { filter { eq("user_id", userId) } }
                     .decodeSingleOrNull<PerfilUsuario>()
             }
@@ -58,12 +58,12 @@ object AuthRepository {
 
     suspend fun sair() {
         try {
-            supabase.auth.signOut()
+            supabaseClient.auth.signOut()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e("AuthErro", "Falha ao encerrar sessão no servidor: ${e.message}", e)
-            try { supabase.auth.clearSession() } catch (_: Exception) { }
+            try { supabaseClient.auth.clearSession() } catch (_: Exception) { }
         }
         Session.limpar()
     }

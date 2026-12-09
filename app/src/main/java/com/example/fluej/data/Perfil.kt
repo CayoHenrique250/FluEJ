@@ -13,7 +13,7 @@ enum class Perfil(val codigo: String) {
 
     companion object {
         fun deCodigo(codigo: String?): Perfil? =
-            values().firstOrNull { it.codigo == codigo?.trim()?.lowercase() }
+            entries.firstOrNull { it.codigo == codigo?.trim()?.lowercase() }
     }
 }
 

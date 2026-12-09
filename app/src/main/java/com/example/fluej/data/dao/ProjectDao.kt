@@ -1,11 +1,13 @@
-
-package com.example.fluej.data
+package com.example.fluej.data.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.example.fluej.data.model.Project
+import com.example.fluej.data.model.ProjectMember
+import com.example.fluej.ui.membro.ProjectName
 
 @Dao
 interface ProjectDao {
@@ -46,4 +48,7 @@ interface ProjectDao {
 
     @Query("SELECT COUNT(*) FROM projetos WHERE setor = :setor")
     suspend fun contarPorSetor(setor: String): Int
+
+    @Query("SELECT id, nome FROM projetos WHERE id IN (:ids)")
+    suspend fun getProjectNamesByIds(ids: List<String>): List<ProjectName>
 }
