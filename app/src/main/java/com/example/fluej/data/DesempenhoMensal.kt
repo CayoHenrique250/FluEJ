@@ -11,5 +11,5 @@ data class DesempenhoMensal(
     val pontos: Int,
     val horas: Double,
     val membrosAtivos: Int,
-    val projetosAtivos: Int
+    val projetosAtivos: Int,
 )

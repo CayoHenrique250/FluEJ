@@ -7,7 +7,6 @@ import androidx.room.Query
 
 @Dao
 interface DesempenhoDao {
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(registros: List<DesempenhoMensal>)
 

@@ -12,10 +12,10 @@ import com.example.fluej.data.MemberRepository
 import com.example.fluej.data.Project
 import com.example.fluej.data.ProjectRepository
 import com.example.fluej.data.Session
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class RegisterProjectViewModel(application: Application) : AndroidViewModel(application) {
-
     private val db = AppDatabase.getDatabase(application)
     private val memberRepository = MemberRepository(db.memberDao())
     private val projectRepository = ProjectRepository(db)
@@ -38,23 +38,37 @@ class RegisterProjectViewModel(application: Application) : AndroidViewModel(appl
     var salvando by mutableStateOf(false)
         private set
 
+    var carregandoMembros by mutableStateOf(true)
+        private set
+
     val nomesSelecionados: String
-        get() = membrosDoSetor
-            .filter { it.id in selecionados }
-            .joinToString(", ") { it.nome }
+        get() =
+            membrosDoSetor
+                .filter { it.id in selecionados }
+                .joinToString(", ") { it.nome }
 
     init {
         viewModelScope.launch {
-            carregarMembros()
-            memberRepository.baixarDoSupabase() 
-            carregarMembros()
+            carregandoMembros = true
+            try {
+                carregarMembros()
+                memberRepository.baixarDoSupabase()
+                carregarMembros()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                erro = e.message ?: "Não foi possível carregar os membros do setor."
+            } finally {
+                carregandoMembros = false
+            }
         }
     }
 
     private suspend fun carregarMembros() {
-        membrosDoSetor = memberRepository.getMembrosLocais()
-            .filter { it.setor == setor && it.ativo }
-            .sortedBy { it.nome.lowercase() }
+        membrosDoSetor =
+            memberRepository.getMembrosLocais()
+                .filter { it.setor == setor && it.ativo }
+                .sortedBy { it.nome.lowercase() }
         selecionados = selecionados.filter { id -> membrosDoSetor.any { it.id == id } }.toSet()
     }
 
@@ -65,27 +79,39 @@ class RegisterProjectViewModel(application: Application) : AndroidViewModel(appl
     fun salvar(onSuccess: () -> Unit) {
         if (salvando) return
 
-        if (nome.isBlank()) { erro = "Informe o nome do projeto."; return }
-        if (selecionados.isEmpty()) { erro = "Selecione ao menos um membro."; return }
-        val pontos = totalPontos.toIntOrNull() ?: run {
-            erro = "Informe o total de pontos."
+        if (nome.isBlank()) {
+            erro = "Informe o nome do projeto."
             return
         }
+        if (selecionados.isEmpty()) {
+            erro = "Selecione ao menos um membro."
+            return
+        }
+        val pontos =
+            totalPontos.toIntOrNull() ?: run {
+                erro = "Informe o total de pontos."
+                return
+            }
         erro = null
 
         salvando = true
         viewModelScope.launch {
             try {
                 projectRepository.adicionarProjeto(
-                    project = Project(
-                        nome = nome.trim(),
-                        descricao = descricao.trim(),
-                        totalPontos = pontos,
-                        setor = setor
-                    ),
-                    memberIds = selecionados.toList()
+                    project =
+                        Project(
+                            nome = nome.trim(),
+                            descricao = descricao.trim(),
+                            totalPontos = pontos,
+                            setor = setor,
+                        ),
+                    memberIds = selecionados.toList(),
                 )
                 onSuccess()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                erro = e.message ?: "Não foi possível cadastrar o projeto."
             } finally {
                 salvando = false
             }

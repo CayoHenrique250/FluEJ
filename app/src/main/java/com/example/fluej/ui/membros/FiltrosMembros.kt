@@ -15,17 +15,17 @@ fun FiltrosMembros(
     filtros: List<String>,
     filtroSelecionado: String,
     onFiltroChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         filtros.forEach { filtro ->
             FilterChip(
                 selected = filtroSelecionado == filtro,
                 onClick = { onFiltroChange(filtro) },
-                label = { Text(filtro) }
+                label = { Text(filtro) },
             )
         }
     }

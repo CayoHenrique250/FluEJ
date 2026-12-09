@@ -14,7 +14,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class NotificacoesViewModel(application: Application) : AndroidViewModel(application) {
-
     private val repository = ApiRepository(AppDatabase.getDatabase(application).apiCacheDao())
 
     var itens by mutableStateOf<List<NotificacaoDto>>(emptyList())

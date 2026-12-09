@@ -11,7 +11,7 @@ import androidx.room.Query
 data class ApiCache(
     @PrimaryKey val chave: String,
     val json: String,
-    val atualizadoEm: Long
+    val atualizadoEm: Long,
 )
 
 @Dao

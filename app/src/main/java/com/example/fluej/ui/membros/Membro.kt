@@ -6,5 +6,5 @@ data class Membro(
     val pontos: Int,
     val ativo: Boolean,
     val id: String = "",
-    val setor: String = ""
+    val setor: String = "",
 )

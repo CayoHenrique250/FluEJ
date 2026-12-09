@@ -12,7 +12,11 @@ object Session {
 
     val autenticado: Boolean get() = perfil != null
 
-    fun iniciar(perfil: Perfil, setor: String?, nome: String?) {
+    fun iniciar(
+        perfil: Perfil,
+        setor: String?,
+        nome: String?,
+    ) {
         this.perfil = perfil
         departmentOfManager = setor ?: if (perfil == Perfil.RH) "RH" else ""
         nomeUsuario = nome.orEmpty()

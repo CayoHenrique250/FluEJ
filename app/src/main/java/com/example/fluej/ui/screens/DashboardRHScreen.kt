@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
@@ -33,11 +32,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fluej.data.formatarHoras
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
+import com.example.fluej.ui.components.MensagensCarregamento
+import com.example.fluej.ui.components.SinoNotificacoes
+import com.example.fluej.ui.components.TelaComCarregamento
 import com.example.fluej.ui.theme.*
 import com.example.fluej.ui.viewmodels.DashboardViewModel
 import java.text.NumberFormat
 import java.util.Locale
-import com.example.fluej.ui.components.SinoNotificacoes
 
 private const val RANKING_RESUMIDO = 3
 
@@ -51,7 +52,7 @@ fun DashboardRHScreen(
     onNavigateToDeactivateMember: () -> Unit,
     onNavigateToPoints: () -> Unit,
     onLogout: () -> Unit,
-    viewModel: DashboardViewModel = viewModel()
+    viewModel: DashboardViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     var rankingExpandido by remember { mutableStateOf(false) }
@@ -77,170 +78,186 @@ fun DashboardRHScreen(
                     TextButton(onClick = onLogout) {
                         Text("Sair", color = TextPrimary)
                     }
-                }
+                },
             )
         },
         bottomBar = {
             BottomNavBar(
                 selectedTab = Screen.Home.route,
-                onNavigate = onNavigateBottomBar
+                onNavigate = onNavigateBottomBar,
             )
-        }
+        },
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+        TelaComCarregamento(
+            carregando = viewModel.carregando,
+            mensagens = MensagensCarregamento.dashboardRH,
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
         ) {
-            if (viewModel.carregando) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-
-            Column {
-                Text(
-                    text = "Olá, Gestor de ${viewModel.setor}!",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
-                    color = TextPrimary
-                )
-                Text(
-                    text = "Aqui está um resumo do seu setor.",
-                    fontSize = 16.sp,
-                    color = TextPrimary
-                )
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard(
-                    valor = formatoInteiro.format(viewModel.totalMembros),
-                    rotulo = "Membros do setor",
-                    modifier = Modifier.weight(1f)
-                )
-                StatCard(
-                    valor = viewModel.totalProjetos.toString(),
-                    rotulo = "Projetos ativos",
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard(
-                    valor = formatoInteiro.format(viewModel.totalPontos),
-                    rotulo = "Total de pontos",
-                    modifier = Modifier.weight(1f)
-                )
-                StatCard(
-                    valor = formatarHoras(viewModel.totalHoras),
-                    rotulo = "Total de horas",
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Ranking de pontuação", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
-                Text("Pontos acumulados no mês atual", fontSize = 11.sp, color = TextSecondary)
-
-                if (ranking.isEmpty()) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp)
+                        .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column {
                     Text(
-                        "Nenhum membro cadastrado neste setor ainda.",
-                        fontSize = 13.sp,
-                        color = TextSecondary
+                        text = "Olá, Gestor de ${viewModel.setor}!",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp,
+                        color = TextPrimary,
                     )
-                } else {
-                    visiveis.forEach { item ->
-                        val fracao = if (maxPontos > 0) {
-                            (item.pontos.toFloat() / maxPontos).coerceIn(0.12f, 1f)
-                        } else 0.12f
-                        RankingRow(
-                            nome = item.nome,
-                            pontosTexto = "${formatoInteiro.format(item.pontos)} pts",
-                            fracao = fracao
-                        )
-                    }
-                    if (ranking.size > RANKING_RESUMIDO) {
-                        Text(
-                            text = if (rankingExpandido) "Ver menos" else "Ver mais",
-                            fontSize = 12.sp,
-                            color = TextPrimary,
-                            textDecoration = TextDecoration.Underline,
-                            modifier = Modifier
-                                .align(Alignment.End)
-                                .clickable { rankingExpandido = !rankingExpandido }
-                        )
-                    }
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Documentos pendentes", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
                     Text(
-                        "Ver todos >",
-                        fontSize = 11.sp,
-                        color = TextSecondary,
-                        modifier = Modifier.clickable { emBreve() }
+                        text = "Aqui está um resumo do seu setor.",
+                        fontSize = 16.sp,
+                        color = TextPrimary,
                     )
                 }
-                if (viewModel.documentos.isEmpty()) {
-                    Text("Nenhum documento pendente.", fontSize = 13.sp, color = TextSecondary)
-                } else {
-                    viewModel.documentos.forEach { DocumentoPendenteRow(it.titulo, it.quantidade) }
-                }
-            }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Ações rápidas", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AcaoRapida(
-                        "Registrar projeto",
-                        Icons.Default.Folder,
-                        Modifier.weight(1f),
-                        onNavigateToRegisterProject
-                    )
-                    AcaoRapida(texto = "Registrar pontos",icone = Icons.Default.Star, modifier = Modifier.weight(1f), onClick = onNavigateToPoints
-)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AcaoRapida("Cadastrar membro", Icons.Default.PersonAdd, Modifier.weight(1f), onNavigateToRegister)
-                    AcaoRapida(
-                        texto = "Inativar membro",
-                        icone = Icons.Default.Block,
+                    StatCard(
+                        valor = formatoInteiro.format(viewModel.totalMembros),
+                        rotulo = "Membros do setor",
                         modifier = Modifier.weight(1f),
-                        onClick = onNavigateToDeactivateMember
+                    )
+                    StatCard(
+                        valor = viewModel.totalProjetos.toString(),
+                        rotulo = "Projetos ativos",
+                        modifier = Modifier.weight(1f),
                     )
                 }
-            }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatCard(
+                        valor = formatoInteiro.format(viewModel.totalPontos),
+                        rotulo = "Total de pontos",
+                        modifier = Modifier.weight(1f),
+                    )
+                    StatCard(
+                        valor = formatarHoras(viewModel.totalHoras),
+                        rotulo = "Total de horas",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Ranking de pontuação", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
+                    Text("Pontos acumulados no mês atual", fontSize = 11.sp, color = TextSecondary)
+
+                    if (ranking.isEmpty()) {
+                        Text(
+                            "Nenhum membro cadastrado neste setor ainda.",
+                            fontSize = 13.sp,
+                            color = TextSecondary,
+                        )
+                    } else {
+                        visiveis.forEach { item ->
+                            val fracao =
+                                if (maxPontos > 0) {
+                                    (item.pontos.toFloat() / maxPontos).coerceIn(0.12f, 1f)
+                                } else {
+                                    0.12f
+                                }
+                            RankingRow(
+                                nome = item.nome,
+                                pontosTexto = "${formatoInteiro.format(item.pontos)} pts",
+                                fracao = fracao,
+                            )
+                        }
+                        if (ranking.size > RANKING_RESUMIDO) {
+                            Text(
+                                text = if (rankingExpandido) "Ver menos" else "Ver mais",
+                                fontSize = 12.sp,
+                                color = TextPrimary,
+                                textDecoration = TextDecoration.Underline,
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.End)
+                                        .clickable { rankingExpandido = !rankingExpandido },
+                            )
+                        }
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Documentos pendentes", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
+                        Text(
+                            "Ver todos >",
+                            fontSize = 11.sp,
+                            color = TextSecondary,
+                            modifier = Modifier.clickable { emBreve() },
+                        )
+                    }
+                    if (viewModel.documentos.isEmpty()) {
+                        Text("Nenhum documento pendente.", fontSize = 13.sp, color = TextSecondary)
+                    } else {
+                        viewModel.documentos.forEach { DocumentoPendenteRow(it.titulo, it.quantidade) }
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Ações rápidas", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AcaoRapida(
+                            "Registrar projeto",
+                            Icons.Default.Folder,
+                            Modifier.weight(1f),
+                            onNavigateToRegisterProject,
+                        )
+                        AcaoRapida(
+                            texto = "Registrar pontos",
+                            icone = Icons.Default.Star,
+                            modifier = Modifier.weight(1f),
+                            onClick = onNavigateToPoints,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AcaoRapida("Cadastrar membro", Icons.Default.PersonAdd, Modifier.weight(1f), onNavigateToRegister)
+                        AcaoRapida(
+                            texto = "Inativar membro",
+                            icone = Icons.Default.Block,
+                            modifier = Modifier.weight(1f),
+                            onClick = onNavigateToDeactivateMember,
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
     }
 }
 
 @Composable
-private fun StatCard(valor: String, rotulo: String, modifier: Modifier = Modifier) {
+private fun StatCard(
+    valor: String,
+    rotulo: String,
+    modifier: Modifier = Modifier,
+) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = BorderStroke(1.dp, GrayBorder)
+        border = BorderStroke(1.dp, GrayBorder),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .background(GrayBorder, RoundedCornerShape(6.dp))
+                modifier =
+                    Modifier
+                        .size(28.dp)
+                        .background(GrayBorder, RoundedCornerShape(6.dp)),
             )
             Column {
                 Text(valor, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
@@ -251,34 +268,40 @@ private fun StatCard(valor: String, rotulo: String, modifier: Modifier = Modifie
 }
 
 @Composable
-private fun RankingRow(nome: String, pontosTexto: String, fracao: Float) {
+private fun RankingRow(
+    nome: String,
+    pontosTexto: String,
+    fracao: Float,
+) {
     val forma = RoundedCornerShape(16.dp)
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .clip(forma)
-            .background(CardBackground)
-            .border(1.dp, GrayBorder, forma)
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .clip(forma)
+                .background(CardBackground)
+                .border(1.dp, GrayBorder, forma),
     ) {
-
         Box(
-            modifier = Modifier
-                .fillMaxWidth(fracao)
-                .fillMaxHeight()
-                .background(GrayHeaderTable)
+            modifier =
+                Modifier
+                    .fillMaxWidth(fracao)
+                    .fillMaxHeight()
+                    .background(GrayHeaderTable),
         )
         Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.Default.AccountCircle,
                 contentDescription = null,
                 tint = TextPrimary,
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(40.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
@@ -288,7 +311,7 @@ private fun RankingRow(nome: String, pontosTexto: String, fracao: Float) {
                 color = TextPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             Text(pontosTexto, fontSize = 13.sp, color = TextPrimary)
             Spacer(modifier = Modifier.width(8.dp))
@@ -297,24 +320,28 @@ private fun RankingRow(nome: String, pontosTexto: String, fracao: Float) {
 }
 
 @Composable
-private fun DocumentoPendenteRow(titulo: String, quantidade: Int) {
+private fun DocumentoPendenteRow(
+    titulo: String,
+    quantidade: Int,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = BorderStroke(1.dp, GrayBorder)
+        border = BorderStroke(1.dp, GrayBorder),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 Icons.Default.Description,
                 contentDescription = null,
                 tint = TextPrimary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(22.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(titulo, fontSize = 13.sp, color = TextPrimary, modifier = Modifier.weight(1f))
@@ -328,14 +355,14 @@ private fun AcaoRapida(
     texto: String,
     icone: ImageVector,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.height(52.dp),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, GrayBorder),
-        contentPadding = PaddingValues(horizontal = 8.dp)
+        contentPadding = PaddingValues(horizontal = 8.dp),
     ) {
         Icon(icone, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(8.dp))

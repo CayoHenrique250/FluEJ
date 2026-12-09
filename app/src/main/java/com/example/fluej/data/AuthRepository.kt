@@ -9,13 +9,15 @@ import kotlinx.coroutines.CancellationException
 
 sealed class ResultadoLogin {
     data class Sucesso(val perfil: Perfil) : ResultadoLogin()
+
     data class Erro(val mensagem: String) : ResultadoLogin()
 }
 
 object AuthRepository {
-
-    suspend fun entrar(emailDigitado: String, senhaDigitada: String): ResultadoLogin {
-       
+    suspend fun entrar(
+        emailDigitado: String,
+        senhaDigitada: String,
+    ): ResultadoLogin {
         try {
             supabase.auth.signInWith(Email) {
                 email = emailDigitado
@@ -33,11 +35,14 @@ object AuthRepository {
 
         return try {
             val userId = supabase.auth.currentUserOrNull()?.id
-            val registro = if (userId == null) null else {
-                supabase.postgrest["perfis"]
-                    .select { filter { eq("user_id", userId) } }
-                    .decodeSingleOrNull<PerfilUsuario>()
-            }
+            val registro =
+                if (userId == null) {
+                    null
+                } else {
+                    supabase.postgrest["perfis"]
+                        .select { filter { eq("user_id", userId) } }
+                        .decodeSingleOrNull<PerfilUsuario>()
+                }
             val perfil = Perfil.deCodigo(registro?.perfil)
 
             if (registro == null || perfil == null) {
@@ -63,7 +68,10 @@ object AuthRepository {
             throw e
         } catch (e: Exception) {
             Log.e("AuthErro", "Falha ao encerrar sessão no servidor: ${e.message}", e)
-            try { supabase.auth.clearSession() } catch (_: Exception) { }
+            try {
+                supabase.auth.clearSession()
+            } catch (_: Exception) {
+            }
         }
         Session.limpar()
     }

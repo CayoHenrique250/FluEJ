@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 fun BarraBusca(
     texto: String,
     onTextoChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     OutlinedTextField(
         value = texto,
@@ -26,10 +26,10 @@ fun BarraBusca(
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = "Buscar membro"
+                contentDescription = "Buscar membro",
             )
         },
         singleLine = true,
-        shape = RoundedCornerShape(14.dp)
+        shape = RoundedCornerShape(14.dp),
     )
 }

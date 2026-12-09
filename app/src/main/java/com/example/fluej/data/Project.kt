@@ -18,7 +18,7 @@ data class Project(
     val totalPontos: Int = 0,
     val setor: String,
     @Transient
-    val isSynced: Boolean = false
+    val isSynced: Boolean = false,
 )
 
 @Entity(tableName = "projeto_membros", primaryKeys = ["projectId", "memberId"])
@@ -29,5 +29,5 @@ data class ProjectMember(
     @SerialName("member_id")
     val memberId: String,
     @Transient
-    val isSynced: Boolean = false
+    val isSynced: Boolean = false,
 )

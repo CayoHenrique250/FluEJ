@@ -5,23 +5,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.fluej.data.Member
-import com.example.fluej.data.Project
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
 import com.example.fluej.ui.viewmodels.PontosViewModel
@@ -33,7 +31,7 @@ private val PretoFluEJ = Color(0xFF252525)
 fun TelaRegistrarPontosScreen(
     onBack: () -> Unit,
     onNavigateBottomBar: (String) -> Unit = {},
-    pontosViewModel: PontosViewModel = viewModel()
+    pontosViewModel: PontosViewModel = viewModel(),
 ) {
     val membros = pontosViewModel.membros
     val projetos = pontosViewModel.projetos
@@ -56,18 +54,19 @@ fun TelaRegistrarPontosScreen(
         containerColor = FundoTela,
         topBar = {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .background(Color.White)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .background(Color.White)
+                        .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "FluEJ",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = PretoFluEJ
+                    color = PretoFluEJ,
                 )
 
                 Spacer(modifier = Modifier.width(12.dp))
@@ -75,23 +74,24 @@ fun TelaRegistrarPontosScreen(
                 Text(
                     text = "Gestão de membros",
                     fontSize = 12.sp,
-                    color = PretoFluEJ
+                    color = PretoFluEJ,
                 )
             }
         },
         bottomBar = {
             BottomNavBar(
                 selectedTab = Screen.Pontos.route,
-                onNavigate = onNavigateBottomBar
+                onNavigate = onNavigateBottomBar,
             )
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp),
         ) {
             Spacer(modifier = Modifier.height(18.dp))
 
@@ -101,7 +101,7 @@ fun TelaRegistrarPontosScreen(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = PretoFluEJ,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -110,7 +110,7 @@ fun TelaRegistrarPontosScreen(
                 text = "Membro",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = PretoFluEJ
+                color = PretoFluEJ,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -124,7 +124,7 @@ fun TelaRegistrarPontosScreen(
                 onSelecionar = {
                     erroLocal = ""
                     pontosViewModel.selecionarMembro(it)
-                }
+                },
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -133,26 +133,28 @@ fun TelaRegistrarPontosScreen(
                 text = "Projeto",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = PretoFluEJ
+                color = PretoFluEJ,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             CampoSelecaoPontos(
                 valor = projetoSelecionado?.nome.orEmpty(),
-                placeholder = if (membroSelecionado == null) {
-                    "Selecione primeiro um membro"
-                } else {
-                    "Selecione o projeto"
-                },
+                placeholder =
+                    if (membroSelecionado == null) {
+                        "Selecione primeiro um membro"
+                    } else {
+                        "Selecione o projeto"
+                    },
                 opcoes = projetos,
                 textoOpcao = { it.nome },
-                habilitado = membroSelecionado != null &&
-                    !carregando && !salvando,
+                habilitado =
+                    membroSelecionado != null &&
+                        !carregando && !salvando,
                 onSelecionar = {
                     erroLocal = ""
                     pontosViewModel.selecionarProjeto(it)
-                }
+                },
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -161,7 +163,7 @@ fun TelaRegistrarPontosScreen(
                 text = "Descrição",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = PretoFluEJ
+                color = PretoFluEJ,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -172,26 +174,29 @@ fun TelaRegistrarPontosScreen(
                     descricao = it
                     erroLocal = ""
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(80.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(80.dp),
                 enabled = !salvando,
                 placeholder = {
                     Text(
                         text = "Ex: Desenvolvimento de funcionalidade",
-                        fontSize = 11.sp
+                        fontSize = 11.sp,
                     )
                 },
                 shape = RoundedCornerShape(4.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color.Gray,
-                    unfocusedBorderColor = Color.LightGray,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
-                textStyle = androidx.compose.ui.text.TextStyle(
-                    fontSize = 12.sp
-                )
+                colors =
+                    OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color.Gray,
+                        unfocusedBorderColor = Color.LightGray,
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                    ),
+                textStyle =
+                    androidx.compose.ui.text.TextStyle(
+                        fontSize = 12.sp,
+                    ),
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -200,7 +205,7 @@ fun TelaRegistrarPontosScreen(
                 text = "Pontos",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = PretoFluEJ
+                color = PretoFluEJ,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -213,27 +218,31 @@ fun TelaRegistrarPontosScreen(
                         erroLocal = ""
                     }
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
                 enabled = !salvando,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number
-                ),
+                keyboardOptions =
+                    KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                    ),
                 singleLine = true,
                 placeholder = {
                     Text("Ex: 100", fontSize = 11.sp)
                 },
                 shape = RoundedCornerShape(4.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color.Gray,
-                    unfocusedBorderColor = Color.LightGray,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
-                textStyle = androidx.compose.ui.text.TextStyle(
-                    fontSize = 12.sp
-                )
+                colors =
+                    OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color.Gray,
+                        unfocusedBorderColor = Color.LightGray,
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                    ),
+                textStyle =
+                    androidx.compose.ui.text.TextStyle(
+                        fontSize = 12.sp,
+                    ),
             )
 
             if (carregando) {
@@ -242,11 +251,11 @@ fun TelaRegistrarPontosScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp
+                        strokeWidth = 2.dp,
                     )
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -254,7 +263,7 @@ fun TelaRegistrarPontosScreen(
                     Text(
                         text = "Carregando dados...",
                         fontSize = 11.sp,
-                        color = Color.DarkGray
+                        color = Color.DarkGray,
                     )
                 }
             }
@@ -267,7 +276,7 @@ fun TelaRegistrarPontosScreen(
                 Text(
                     text = mensagemErro,
                     color = Color.Red,
-                    fontSize = 11.sp
+                    fontSize = 11.sp,
                 )
             }
 
@@ -277,7 +286,7 @@ fun TelaRegistrarPontosScreen(
                 Text(
                     text = mensagem,
                     color = Color(0xFF267A39),
-                    fontSize = 11.sp
+                    fontSize = 11.sp,
                 )
             }
 
@@ -305,7 +314,7 @@ fun TelaRegistrarPontosScreen(
                         else -> {
                             pontosViewModel.salvarPontos(
                                 descricao = descricao,
-                                quantidade = quantidade
+                                quantidade = quantidade,
                             ) {
                                 descricao = ""
                                 pontos = ""
@@ -314,27 +323,29 @@ fun TelaRegistrarPontosScreen(
                     }
                 },
                 enabled = !carregando && !salvando,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .width(164.dp)
-                    .height(42.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .width(164.dp)
+                        .height(42.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = PretoFluEJ,
-                    contentColor = Color.White
-                )
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = PretoFluEJ,
+                        contentColor = Color.White,
+                    ),
             ) {
                 if (salvando) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
                         color = Color.White,
-                        strokeWidth = 2.dp
+                        strokeWidth = 2.dp,
                     )
                 } else {
                     Text(
                         text = "Salvar",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
@@ -351,42 +362,44 @@ fun <T> CampoSelecaoPontos(
     opcoes: List<T>,
     textoOpcao: (T) -> String,
     habilitado: Boolean = true,
-    onSelecionar: (T) -> Unit
+    onSelecionar: (T) -> Unit,
 ) {
     var expandido by remember { mutableStateOf(false) }
 
     Box(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(42.dp)
-                .background(
-                    if (habilitado) Color.White else Color(0xFFEAEAEA),
-                    RoundedCornerShape(4.dp)
-                )
-                .clickable(enabled = habilitado) {
-                    expandido = true
-                }
-                .padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(42.dp)
+                    .background(
+                        if (habilitado) Color.White else Color(0xFFEAEAEA),
+                        RoundedCornerShape(4.dp),
+                    )
+                    .clickable(enabled = habilitado) {
+                        expandido = true
+                    }
+                    .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = if (valor.isEmpty()) placeholder else valor,
                 modifier = Modifier.weight(1f),
                 fontSize = 11.sp,
-                color = if (valor.isEmpty()) {
-                    Color.DarkGray
-                } else {
-                    PretoFluEJ
-                }
+                color =
+                    if (valor.isEmpty()) {
+                        Color.DarkGray
+                    } else {
+                        PretoFluEJ
+                    },
             )
 
             Icon(
                 imageVector = Icons.Default.ArrowDropDown,
                 contentDescription = "Selecionar",
-                tint = Color.Gray
+                tint = Color.Gray,
             )
         }
 
@@ -395,20 +408,20 @@ fun <T> CampoSelecaoPontos(
             onDismissRequest = {
                 expandido = false
             },
-            modifier = Modifier.background(Color.White)
+            modifier = Modifier.background(Color.White),
         ) {
             if (opcoes.isEmpty()) {
                 DropdownMenuItem(
                     text = {
                         Text(
                             text = "Nenhuma opção disponível",
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
                         )
                     },
                     onClick = {
                         expandido = false
                     },
-                    enabled = false
+                    enabled = false,
                 )
             }
 
@@ -417,13 +430,13 @@ fun <T> CampoSelecaoPontos(
                     text = {
                         Text(
                             text = textoOpcao(opcao),
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
                         )
                     },
                     onClick = {
                         onSelecionar(opcao)
                         expandido = false
-                    }
+                    },
                 )
             }
         }

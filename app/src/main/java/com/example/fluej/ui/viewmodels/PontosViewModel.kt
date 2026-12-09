@@ -20,7 +20,6 @@ import java.time.LocalDate
 
 class PontosViewModel(application: Application) :
     AndroidViewModel(application) {
-
     private val db = AppDatabase.getDatabase(application)
 
     private val memberRepository = MemberRepository(db.memberDao())
@@ -66,12 +65,12 @@ class PontosViewModel(application: Application) :
                 memberRepository.baixarDoSupabase()
                 projectRepository.baixarDoSupabase()
 
-                membros = memberRepository.getMembrosLocais()
-                    .filter { it.ativo }
-                    .sortedBy { it.nome.lowercase() }
+                membros =
+                    memberRepository.getMembrosLocais()
+                        .filter { it.ativo }
+                        .sortedBy { it.nome.lowercase() }
 
                 projetos = projectRepository.getProjetosLocais()
-
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -106,7 +105,7 @@ class PontosViewModel(application: Application) :
     fun salvarPontos(
         descricao: String,
         quantidade: Int,
-        onConcluido: () -> Unit = {}
+        onConcluido: () -> Unit = {},
     ) {
         if (salvando) return
 
@@ -139,25 +138,26 @@ class PontosViewModel(application: Application) :
             mensagem = null
 
             try {
-                val atividade = Activity(
-                    memberId = membro.id,
-                    projectId = projeto.id,
-                    data = LocalDate.now().toString(),
-                    pontos = quantidade,
-                    descricao = descricao.trim()
-                )
+                val atividade =
+                    Activity(
+                        memberId = membro.id,
+                        projectId = projeto.id,
+                        data = LocalDate.now().toString(),
+                        pontos = quantidade,
+                        descricao = descricao.trim(),
+                    )
 
                 val sincronizado =
                     activityRepository.adicionarAtividade(atividade)
 
-                mensagem = if (sincronizado) {
-                    "Pontos registrados e sincronizados com sucesso!"
-                } else {
-                    "Pontos salvos localmente. A sincronização ficará pendente."
-                }
+                mensagem =
+                    if (sincronizado) {
+                        "Pontos registrados e sincronizados com sucesso!"
+                    } else {
+                        "Pontos salvos localmente. A sincronização ficará pendente."
+                    }
 
                 onConcluido()
-
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

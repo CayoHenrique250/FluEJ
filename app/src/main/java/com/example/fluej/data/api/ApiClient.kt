@@ -12,11 +12,11 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-
-    val json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-    }
+    val json =
+        Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
 
     private val http: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -26,15 +26,16 @@ object ApiClient {
 
                 val token = supabase.auth.currentAccessTokenOrNull()
 
-                val request = chain.request().newBuilder().apply {
-                    if (!token.isNullOrBlank()) {
-                        header("Authorization", "Bearer $token")
-                    }
-                }.build()
+                val request =
+                    chain.request().newBuilder().apply {
+                        if (!token.isNullOrBlank()) {
+                            header("Authorization", "Bearer $token")
+                        }
+                    }.build()
 
                 Log.d(
                     "ApiClient",
-                    "URL: ${request.url} | Token presente: ${!token.isNullOrBlank()}"
+                    "URL: ${request.url} | Token presente: ${!token.isNullOrBlank()}",
                 )
 
                 chain.proceed(request)
@@ -43,7 +44,7 @@ object ApiClient {
                 HttpLoggingInterceptor().apply {
                     level = HttpLoggingInterceptor.Level.BODY
                     redactHeader("Authorization")
-                }
+                },
             )
             .build()
     }
@@ -53,7 +54,7 @@ object ApiClient {
             .baseUrl(ApiConfig.BASE_URL)
             .client(http)
             .addConverterFactory(
-                json.asConverterFactory("application/json".toMediaType())
+                json.asConverterFactory("application/json".toMediaType()),
             )
             .build()
             .create(FluejApi::class.java)

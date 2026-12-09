@@ -1,26 +1,55 @@
 package com.example.fluej.ui.membros
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.fluej.data.AppDatabase
 import com.example.fluej.data.Member
 import com.example.fluej.data.MemberRepository
@@ -28,21 +57,20 @@ import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaInativarMembroScreen(
     onNavigateBottomBar: (String) -> Unit,
-    onBack: () -> Unit
+    onOpenMemberProfile: (String) -> Unit,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
-    val repository = remember {
-        MemberRepository(
-            AppDatabase.getDatabase(context).memberDao()
-        )
-    }
+    val repository =
+        remember {
+            MemberRepository(AppDatabase.getDatabase(context).memberDao())
+        }
 
     var membros by remember { mutableStateOf<List<Member>>(emptyList()) }
     var carregando by remember { mutableStateOf(true) }
@@ -58,7 +86,6 @@ fun TelaInativarMembroScreen(
         scope.launch {
             carregando = true
             erro = null
-
             try {
                 repository.sincronizarPendentes()
                 repository.baixarDoSupabase()
@@ -71,99 +98,105 @@ fun TelaInativarMembroScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        carregarMembros()
+    // Recarrega o status quando voltar do perfil após anexar um encerramento.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    carregarMembros()
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     fun filtrar(
         lista: List<Member>,
         busca: String,
-        setor: String
+        setor: String,
     ): List<Member> {
         return lista.filter { membro ->
             membro.nome.contains(busca.trim(), ignoreCase = true) &&
-                    (setor == "Todos" ||
-                            membro.setor.equals(setor, ignoreCase = true))
+                (setor == "Todos" || membro.setor.equals(setor, ignoreCase = true))
         }
     }
 
-    val membrosAtivos = filtrar(
-        membros.filter { it.ativo },
-        buscaAtivos,
-        filtroAtivos
-    )
-
-    val membrosInativos = filtrar(
-        membros.filter { !it.ativo },
-        buscaInativos,
-        filtroInativos
-    )
+    val membrosAtivos =
+        filtrar(
+            membros.filter { it.ativo },
+            buscaAtivos,
+            filtroAtivos,
+        )
+    val membrosInativos =
+        filtrar(
+            membros.filter { !it.ativo },
+            buscaInativos,
+            filtroInativos,
+        )
 
     Scaffold(
         containerColor = Color(0xFFF1F1F1),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.White)
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Color.White)
+                        .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("FluEJ", fontWeight = FontWeight.Bold, fontSize = 20.sp)
                 Spacer(Modifier.width(12.dp))
                 Text("Gestão de membros", fontSize = 12.sp)
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onBack) { Text("Voltar") }
             }
         },
         bottomBar = {
             BottomNavBar(
                 selectedTab = Screen.InativarMembro.route,
-                onNavigate = onNavigateBottomBar
+                onNavigate = onNavigateBottomBar,
             )
-        }
+        },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+        androidx.compose.foundation.lazy.LazyColumn(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
                 Text(
-                    "INATIVAR MEMBRO",
+                    "MEMBROS ATIVOS",
                     modifier = Modifier.fillMaxWidth(),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    fontWeight = FontWeight.Bold
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    "Abra o perfil do membro para gerar e anexar o termo de encerramento.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             item {
-                CampoBuscaMembro(buscaAtivos) {
-                    buscaAtivos = it
-                }
+                CampoBuscaMembro(buscaAtivos) { buscaAtivos = it }
             }
-
             item {
-                FiltrosSetorMembro(filtroAtivos) {
-                    filtroAtivos = it
-                }
+                FiltrosSetorMembro(filtroAtivos) { filtroAtivos = it }
             }
 
             if (carregando) {
-                item {
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             }
 
             erro?.let { mensagem ->
                 item {
-                    Text(
-                        mensagem,
-                        color = MaterialTheme.colorScheme.error
-                    )
+                    Text(mensagem, color = MaterialTheme.colorScheme.error)
                     TextButton(onClick = { carregarMembros() }) {
                         Text("Tentar novamente")
                     }
@@ -174,48 +207,42 @@ fun TelaInativarMembroScreen(
                 if (membrosAtivos.isEmpty()) {
                     item { Text("Nenhum membro ativo encontrado.") }
                 }
-
-                items(membrosAtivos, key = { it.id }) { membro ->
+                items(membrosAtivos.size) { index ->
+                    val membro = membrosAtivos[index]
                     CartaoMembroSituacao(
                         membro = membro,
-                        textoAcao = "Inativar",
-                        onClick = { selecionado = membro }
+                        textoAcao = "Abrir perfil",
+                        onClick = { onOpenMemberProfile(membro.id) },
                     )
                 }
             }
 
             item {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.size(8.dp))
                 Text(
-                    "ATIVAR MEMBRO",
+                    "REATIVAR MEMBRO",
                     modifier = Modifier.fillMaxWidth(),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    fontWeight = FontWeight.Bold
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Bold,
                 )
             }
-
             item {
-                CampoBuscaMembro(buscaInativos) {
-                    buscaInativos = it
-                }
+                CampoBuscaMembro(buscaInativos) { buscaInativos = it }
             }
-
             item {
-                FiltrosSetorMembro(filtroInativos) {
-                    filtroInativos = it
-                }
+                FiltrosSetorMembro(filtroInativos) { filtroInativos = it }
             }
 
             if (!carregando) {
                 if (membrosInativos.isEmpty()) {
                     item { Text("Nenhum membro inativo encontrado.") }
                 }
-
-                items(membrosInativos, key = { it.id }) { membro ->
+                items(membrosInativos.size) { index ->
+                    val membro = membrosInativos[index]
                     CartaoMembroSituacao(
                         membro = membro,
                         textoAcao = "Ativar",
-                        onClick = { selecionado = membro }
+                        onClick = { selecionado = membro },
                     )
                 }
             }
@@ -223,17 +250,11 @@ fun TelaInativarMembroScreen(
     }
 
     selecionado?.let { membro ->
-        val novoStatus = !membro.ativo
-
         AlertDialog(
-            onDismissRequest = {
-                if (!salvando) selecionado = null
-            },
-            title = {
-                Text(if (novoStatus) "Ativar membro?" else "Inativar membro?")
-            },
+            onDismissRequest = { if (!salvando) selecionado = null },
+            title = { Text("Reativar membro?") },
             text = {
-                Text("Deseja alterar a situação de ${membro.nome}?")
+                Text("Deseja reativar ${membro.nome}? O histórico de atividades será mantido.")
             },
             confirmButton = {
                 TextButton(
@@ -241,30 +262,31 @@ fun TelaInativarMembroScreen(
                     onClick = {
                         scope.launch {
                             salvando = true
-
                             try {
-                                val sincronizado = repository.atualizarSituacao(
-                                    membro = membro,
-                                    ativo = novoStatus
-                                )
-
+                                // Nesta tela a ação direta permitida é somente reativar.
+                                val sincronizado =
+                                    repository.atualizarSituacao(
+                                        membro = membro,
+                                        ativo = true,
+                                    )
                                 membros = repository.getMembrosLocais()
                                 selecionado = null
-
                                 snackbar.showSnackbar(
                                     if (sincronizado) {
-                                        "Situação atualizada com sucesso."
+                                        "Membro reativado com sucesso."
                                     } else {
-                                        "Salvo no aparelho. Será enviado ao Supabase quando houver conexão."
-                                    }
+                                        "Reativação salva no aparelho e será sincronizada quando houver conexão."
+                                    },
                                 )
                             } catch (e: Exception) {
-                                snackbar.showSnackbar(e.message ?: "Erro ao atualizar membro.")
+                                snackbar.showSnackbar(
+                                    e.message ?: "Erro ao reativar membro.",
+                                )
                             } finally {
                                 salvando = false
                             }
                         }
-                    }
+                    },
                 ) {
                     Text(if (salvando) "Salvando..." else "Confirmar")
                 }
@@ -272,11 +294,11 @@ fun TelaInativarMembroScreen(
             dismissButton = {
                 TextButton(
                     enabled = !salvando,
-                    onClick = { selecionado = null }
+                    onClick = { selecionado = null },
                 ) {
                     Text("Cancelar")
                 }
-            }
+            },
         )
     }
 }
@@ -284,7 +306,7 @@ fun TelaInativarMembroScreen(
 @Composable
 private fun CampoBuscaMembro(
     texto: String,
-    onTextoChange: (String) -> Unit
+    onTextoChange: (String) -> Unit,
 ) {
     OutlinedTextField(
         value = texto,
@@ -295,29 +317,35 @@ private fun CampoBuscaMembro(
             Icon(Icons.Default.Search, contentDescription = "Buscar")
         },
         singleLine = true,
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
     )
 }
 
 @Composable
 private fun FiltrosSetorMembro(
     selecionado: String,
-    onSelecionar: (String) -> Unit
+    onSelecionar: (String) -> Unit,
 ) {
-    val setores = listOf(
-        "Todos", "Projetos", "Marketing",
-        "RH", "Vendas", "Comercial", "Financeiro"
-    )
+    val setores =
+        listOf(
+            "Todos",
+            "Projetos",
+            "Marketing",
+            "RH",
+            "Vendas",
+            "Comercial",
+            "Financeiro",
+        )
 
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         setores.forEach { setor ->
             FilterChip(
                 selected = selecionado == setor,
                 onClick = { onSelecionar(setor) },
-                label = { Text(setor, fontSize = 11.sp) }
+                label = { Text(setor, fontSize = 11.sp) },
             )
         }
     }
@@ -327,49 +355,42 @@ private fun FiltrosSetorMembro(
 private fun CartaoMembroSituacao(
     membro: Member,
     textoAcao: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        shape = RoundedCornerShape(14.dp)
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(14.dp),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 Icons.Default.AccountCircle,
                 contentDescription = null,
                 modifier = Modifier.size(38.dp),
-                tint = Color.Black
+                tint = Color.Black,
             )
-
             Spacer(Modifier.width(10.dp))
-
             Column(Modifier.weight(1f)) {
                 Text(membro.nome, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text(
                     "${membro.cargo} • ${membro.setor}",
                     fontSize = 10.sp,
-                    color = Color.DarkGray
+                    color = Color.DarkGray,
                 )
             }
-
             Text(
                 textoAcao,
-                color = if (textoAcao == "Ativar") {
-                    Color(0xFF287A43)
-                } else {
-                    Color(0xFFB3261E)
-                },
-                fontSize = 11.sp
+                color = if (textoAcao == "Ativar") Color(0xFF287A43) else Color(0xFF315A9A),
+                fontSize = 11.sp,
             )
         }
     }

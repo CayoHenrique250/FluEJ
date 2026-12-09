@@ -12,7 +12,10 @@ import com.example.fluej.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DashboardEmBreveScreen(titulo: String, onLogout: () -> Unit) {
+fun DashboardEmBreveScreen(
+    titulo: String,
+    onLogout: () -> Unit,
+) {
     Scaffold(
         containerColor = SurfaceLight,
         topBar = {
@@ -25,29 +28,30 @@ fun DashboardEmBreveScreen(titulo: String, onLogout: () -> Unit) {
                     TextButton(onClick = onLogout) {
                         Text("Sair", color = TextPrimary)
                     }
-                }
+                },
             )
-        }
+        },
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(24.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(24.dp),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = "Olá, $titulo!",
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,
-                color = TextPrimary
+                color = TextPrimary,
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Este dashboard ainda está em construção.",
                 fontSize = 14.sp,
-                color = TextSecondary
+                color = TextSecondary,
             )
         }
     }

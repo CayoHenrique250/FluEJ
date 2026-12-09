@@ -9,5 +9,5 @@ data class DashboardOrientadorUiState(
     val totalProjetos: Int = 0,
     val totalPontos: Int = 0,
     val totalHoras: Double = 0.0,
-    val carregando: Boolean = false
+    val carregando: Boolean = false,
 )

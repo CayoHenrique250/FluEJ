@@ -23,76 +23,82 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun CardMembro(
     membro: Membro,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
+        colors =
+            CardDefaults.cardColors(
+                containerColor = Color.White,
+            ),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.Default.AccountCircle,
                 contentDescription = "Avatar de ${membro.nome}",
                 modifier = Modifier.size(44.dp),
-                tint = Color.Black
+                tint = Color.Black,
             )
 
             Spacer(Modifier.width(10.dp))
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 Text(
                     text = membro.nome,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
 
                 Text(
                     text = membro.cargo,
                     fontSize = 10.sp,
-                    color = Color.DarkGray
+                    color = Color.DarkGray,
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (membro.ativo) Color(0xFF00B969)
-                                else Color(0xFFFF5252)
-                            )
+                        modifier =
+                            Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (membro.ativo) {
+                                        Color(0xFF00B969)
+                                    } else {
+                                        Color(0xFFFF5252)
+                                    },
+                                ),
                     )
 
                     Spacer(Modifier.width(4.dp))
 
                     Text(
                         text = if (membro.ativo) "Ativo" else "Inativo",
-                        fontSize = 9.sp
+                        fontSize = 9.sp,
                     )
                 }
             }
 
             Text(
                 text = "${membro.pontos} pts",
-                fontSize = 11.sp
+                fontSize = 11.sp,
             )
 
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = "Ver detalhes",
-                tint = Color.Gray
+                tint = Color.Gray,
             )
         }
     }

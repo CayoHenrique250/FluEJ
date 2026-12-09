@@ -34,7 +34,7 @@ fun SinoNotificacoes(viewModel: NotificacoesViewModel = viewModel()) {
                 if (viewModel.itens.isNotEmpty()) {
                     Badge { Text(viewModel.itens.size.toString()) }
                 }
-            }
+            },
         ) {
             Icon(Icons.Default.Notifications, contentDescription = "Notificações", tint = TextPrimary)
         }
@@ -44,13 +44,14 @@ fun SinoNotificacoes(viewModel: NotificacoesViewModel = viewModel()) {
         ModalBottomSheet(
             onDismissRequest = { aberto = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = SurfaceLight
+            containerColor = SurfaceLight,
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 24.dp)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 24.dp),
             ) {
                 Text("Notificações", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
                 if (viewModel.offline) {
@@ -70,12 +71,13 @@ fun SinoNotificacoes(viewModel: NotificacoesViewModel = viewModel()) {
                     viewModel.itens.isEmpty() ->
                         Text("Nenhuma notificação por enquanto.", fontSize = 13.sp, color = TextSecondary)
 
-                    else -> LazyColumn(
-                        modifier = Modifier.heightIn(max = 420.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(viewModel.itens, key = { it.id }) { NotificacaoItem(it) }
-                    }
+                    else ->
+                        LazyColumn(
+                            modifier = Modifier.heightIn(max = 420.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(viewModel.itens, key = { it.id }) { NotificacaoItem(it) }
+                        }
                 }
             }
         }
@@ -87,19 +89,20 @@ private fun NotificacaoItem(item: NotificacaoDto) {
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = BorderStroke(1.dp, GrayBorder)
+        border = BorderStroke(1.dp, GrayBorder),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = if (item.tipo == "feriado") Icons.Default.DateRange else Icons.Default.Info,
                 contentDescription = null,
                 tint = TextPrimary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(22.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {

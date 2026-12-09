@@ -14,8 +14,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.fluej.data.AppDatabase
 import com.example.fluej.data.ActivityRepository
+import com.example.fluej.data.AppDatabase
 import com.example.fluej.data.Member
 import com.example.fluej.data.MemberRepository
 import com.example.fluej.data.Periodo
@@ -40,7 +40,6 @@ fun activityReportsViewModel(): ReportsViewModel {
 }
 
 class ReportsViewModel(application: Application) : AndroidViewModel(application) {
-
     private val db = AppDatabase.getDatabase(application)
     private val memberRepository = MemberRepository(db.memberDao())
     private val atividadeRepository = ActivityRepository(db.activityDao())
@@ -68,9 +67,10 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
         private set
 
     val membrosFiltrados: List<Member>
-        get() = todosMembros
-            .filter { cargo == null || it.cargo == cargo }
-            .sortedBy { it.nome.lowercase() }
+        get() =
+            todosMembros
+                .filter { cargo == null || it.cargo == cargo }
+                .sortedBy { it.nome.lowercase() }
 
     private var jobRecalculo: Job? = null
 
@@ -107,9 +107,10 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private suspend fun recalcular() {
-        val membros = todosMembros.filter {
-            (cargo == null || it.cargo == cargo) && (membroId == null || it.id == membroId)
-        }
+        val membros =
+            todosMembros.filter {
+                (cargo == null || it.cargo == cargo) && (membroId == null || it.id == membroId)
+            }
         val atividades = atividadeRepository.getPorPeriodo(inicio, fim)
         relatorio = RelatorioBuilder.construir(inicio, fim, membros, atividades)
     }
@@ -127,7 +128,10 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
         recalcularAsync()
     }
 
-    fun definirIntervalo(novoInicio: String, novoFim: String) {
+    fun definirIntervalo(
+        novoInicio: String,
+        novoFim: String,
+    ) {
         inicio = novoInicio
         fim = novoFim
         recalcularAsync()
@@ -135,9 +139,10 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
 
     fun selecionarCargo(novo: String?) {
         cargo = novo
-        val membroAindaValido = todosMembros.any {
-            it.id == membroId && (novo == null || it.cargo == novo)
-        }
+        val membroAindaValido =
+            todosMembros.any {
+                it.id == membroId && (novo == null || it.cargo == novo)
+            }
         if (!membroAindaValido) membroId = null
         recalcularAsync()
     }
@@ -147,7 +152,7 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
         recalcularAsync()
     }
 
-    fun nomeArquivo(): String = "relatorio_${inicio}_a_${fim}.xlsx"
+    fun nomeArquivo(): String = "relatorio_${inicio}_a_$fim.xlsx"
 
     fun exportar(uri: Uri) {
         val rel = relatorio ?: return

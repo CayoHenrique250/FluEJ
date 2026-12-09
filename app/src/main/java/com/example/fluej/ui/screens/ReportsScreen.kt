@@ -44,7 +44,7 @@ private const val TODOS_MEMBROS = "Todos os membros"
 fun ReportsScreen(
     onNavigateBottomBar: (String) -> Unit,
     onGenerateReport: () -> Unit,
-    viewModel: ReportsViewModel = activityReportsViewModel()
+    viewModel: ReportsViewModel = activityReportsViewModel(),
 ) {
     val context = LocalContext.current
     var mostrarCalendario by remember { mutableStateOf(false) }
@@ -60,9 +60,10 @@ fun ReportsScreen(
         }
     }
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument(XlsxWriter.MIME)
-    ) { uri -> if (uri != null) viewModel.exportar(uri) }
+    val exportLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument(XlsxWriter.MIME),
+        ) { uri -> if (uri != null) viewModel.exportar(uri) }
 
     val membrosFiltrados = viewModel.membrosFiltrados
     val formatoInteiro = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"))
@@ -78,23 +79,24 @@ fun ReportsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Gestão de membros", fontSize = 14.sp, color = TextSecondary)
                     }
-                }
+                },
             )
         },
         bottomBar = {
             BottomNavBar(
                 selectedTab = Screen.Reports.route,
-                onNavigate = onNavigateBottomBar
+                onNavigate = onNavigateBottomBar,
             )
-        }
+        },
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 20.dp)
+                    .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (viewModel.carregando) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -104,23 +106,24 @@ fun ReportsScreen(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Periodo.values().forEach { period ->
                     val isSelected = viewModel.periodo == period
                     Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) PrimaryDark else UnselectedChipBg)
-                            .border(1.dp, if (isSelected) PrimaryDark else GrayBorder, RoundedCornerShape(12.dp))
-                            .clickable { viewModel.selecionarPeriodo(period) }
-                            .padding(horizontal = 20.dp, vertical = 10.dp)
+                        modifier =
+                            Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isSelected) PrimaryDark else UnselectedChipBg)
+                                .border(1.dp, if (isSelected) PrimaryDark else GrayBorder, RoundedCornerShape(12.dp))
+                                .clickable { viewModel.selecionarPeriodo(period) }
+                                .padding(horizontal = 20.dp, vertical = 10.dp),
                     ) {
                         Text(
                             text = period.rotulo,
                             color = if (isSelected) Color.White else TextPrimary,
                             fontSize = 14.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                         )
                     }
                 }
@@ -138,21 +141,23 @@ fun ReportsScreen(
                             Icon(
                                 imageVector = Icons.Default.DateRange,
                                 contentDescription = "Calendário",
-                                tint = TextSecondary
+                                tint = TextSecondary,
                             )
                         }
                     },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = CardBackground,
-                        unfocusedContainerColor = CardBackground,
-                        focusedBorderColor = GrayBorder,
-                        unfocusedBorderColor = GrayBorder
-                    )
+                    colors =
+                        OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = CardBackground,
+                            unfocusedContainerColor = CardBackground,
+                            focusedBorderColor = GrayBorder,
+                            unfocusedBorderColor = GrayBorder,
+                        ),
                 )
                 Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clickable { mostrarCalendario = true }
+                    modifier =
+                        Modifier
+                            .matchParentSize()
+                            .clickable { mostrarCalendario = true },
                 )
             }
 
@@ -165,37 +170,39 @@ fun ReportsScreen(
                 placeholder = TODOS_CARGOS,
                 onOptionSelected = { escolha ->
                     viewModel.selecionarCargo(if (escolha == TODOS_CARGOS) null else escolha)
-                }
+                },
             )
 
             DropdownSelectField(
                 label = "Membro",
-                selectedValue = membrosFiltrados.firstOrNull { it.id == viewModel.membroId }?.nome
-                    ?: TODOS_MEMBROS,
+                selectedValue =
+                    membrosFiltrados.firstOrNull { it.id == viewModel.membroId }?.nome
+                        ?: TODOS_MEMBROS,
                 options = listOf(TODOS_MEMBROS) + membrosFiltrados.map { it.nome },
                 placeholder = TODOS_MEMBROS,
                 onOptionSelected = { escolha ->
                     val membro = membrosFiltrados.firstOrNull { it.nome == escolha }
                     viewModel.selecionarMembro(if (escolha == TODOS_MEMBROS) null else membro?.id)
-                }
+                },
             )
 
             if (relatorio != null && relatorio.linhas.isEmpty()) {
                 Text(
                     "Nenhum membro encontrado para esses filtros.",
                     fontSize = 12.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
                 )
             }
 
             Button(
                 onClick = onGenerateReport,
                 enabled = temDados,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
                 shape = RoundedCornerShape(25.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark)
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
             ) {
                 Text("Gerar relatório", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             }
@@ -204,34 +211,35 @@ fun ReportsScreen(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ResumoCard(
                     valor = formatoInteiro.format(relatorio?.totalPontos ?: 0),
                     rotulo = "Total de pontos",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 ResumoCard(
                     valor = formatarHoras(relatorio?.totalHoras ?: 0.0),
                     rotulo = "Total de horas",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
 
             Button(
                 onClick = { exportLauncher.launch(viewModel.nomeArquivo()) },
                 enabled = temDados,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
                 shape = RoundedCornerShape(25.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark)
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
             ) {
                 Icon(
                     imageVector = Icons.Default.Download,
                     contentDescription = "Exportar",
                     tint = Color.White,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Exportar para Excel", color = Color.White, fontWeight = FontWeight.Bold)
@@ -249,28 +257,33 @@ fun ReportsScreen(
                 viewModel.definirIntervalo(novoInicio, novoFim)
                 mostrarCalendario = false
             },
-            onDismiss = { mostrarCalendario = false }
+            onDismiss = { mostrarCalendario = false },
         )
     }
 }
 
 @Composable
-private fun ResumoCard(valor: String, rotulo: String, modifier: Modifier = Modifier) {
+private fun ResumoCard(
+    valor: String,
+    rotulo: String,
+    modifier: Modifier = Modifier,
+) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = androidx.compose.foundation.BorderStroke(1.dp, GrayBorder)
+        border = androidx.compose.foundation.BorderStroke(1.dp, GrayBorder),
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(GrayBorder, RoundedCornerShape(8.dp))
+                modifier =
+                    Modifier
+                        .size(36.dp)
+                        .background(GrayBorder, RoundedCornerShape(8.dp)),
             )
             Column {
                 Text(valor, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
@@ -286,12 +299,13 @@ private fun DateRangeDialog(
     inicio: String,
     fim: String,
     onConfirm: (String, String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
-    val state = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = ReportDates.millisUtcDeIso(inicio),
-        initialSelectedEndDateMillis = ReportDates.millisUtcDeIso(fim)
-    )
+    val state =
+        rememberDateRangePickerState(
+            initialSelectedStartDateMillis = ReportDates.millisUtcDeIso(inicio),
+            initialSelectedEndDateMillis = ReportDates.millisUtcDeIso(fim),
+        )
 
     DatePickerDialog(
         onDismissRequest = onDismiss,
@@ -304,10 +318,10 @@ private fun DateRangeDialog(
                     if (start != null && end != null) {
                         onConfirm(ReportDates.isoDeMillisUtc(start), ReportDates.isoDeMillisUtc(end))
                     }
-                }
+                },
             ) { Text("OK") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
     ) {
         DateRangePicker(state = state, modifier = Modifier.height(500.dp))
     }

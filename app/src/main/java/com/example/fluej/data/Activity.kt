@@ -10,25 +10,17 @@ import java.util.UUID
 @Entity(tableName = "atividades")
 @Serializable
 data class Activity(
-
     @PrimaryKey
     val id: String = UUID.randomUUID().toString(),
-
     @SerialName("member_id")
     val memberId: String,
-
     val data: String,
-
     val pontos: Int = 0,
-
     val descricao: String = "",
-
     @SerialName("project_id")
     val projectId: String? = null,
-
     @Transient
-    val isSynced: Boolean = false
-
+    val isSynced: Boolean = false,
 ) {
     val horas: Double get() = pontos / 60.0
 }

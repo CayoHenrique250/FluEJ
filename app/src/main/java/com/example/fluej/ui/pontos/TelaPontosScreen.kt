@@ -35,32 +35,33 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fluej.navigation.Screen
-import kotlinx.coroutines.launch
 import com.example.fluej.ui.components.BottomNavBar
+import kotlinx.coroutines.launch
 
 private data class CargoPontos(
     val id: Int,
     val cargo: String,
-    val pontos: String
+    val pontos: String,
 )
 
 @Composable
 fun TelaPontosScreen(
     onBack: () -> Unit = {},
-    onNavigateBottomBar: (String) -> Unit = {}
+    onNavigateBottomBar: (String) -> Unit = {},
 ) {
-    val linhas = remember {
-        mutableStateListOf(
-            CargoPontos(1, "Presidente", "20"),
-            CargoPontos(2, "Gestor de RH", "15"),
-            CargoPontos(3, "Membro de RH", "10"),
-            CargoPontos(4, "Gestor de Projetos", "15"),
-            CargoPontos(5, "Membro de Projetos", "5"),
-            CargoPontos(6, "Gestor de Projetos", "15"),
-            CargoPontos(7, "Membro de Projetos", "5"),
-            CargoPontos(8, "Gestor de Marketing", "5")
-        )
-    }
+    val linhas =
+        remember {
+            mutableStateListOf(
+                CargoPontos(1, "Presidente", "20"),
+                CargoPontos(2, "Gestor de RH", "15"),
+                CargoPontos(3, "Membro de RH", "10"),
+                CargoPontos(4, "Gestor de Projetos", "15"),
+                CargoPontos(5, "Membro de Projetos", "5"),
+                CargoPontos(6, "Gestor de Projetos", "15"),
+                CargoPontos(7, "Membro de Projetos", "5"),
+                CargoPontos(8, "Gestor de Marketing", "5"),
+            )
+        }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -72,68 +73,71 @@ fun TelaPontosScreen(
         bottomBar = {
             BottomNavBar(
                 selectedTab = Screen.Pontos.route,
-                onNavigate = onNavigateBottomBar
+                onNavigate = onNavigateBottomBar,
             )
         },
-        containerColor = Color(0xFFF1F1F1)
+        containerColor = Color(0xFFF1F1F1),
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding),
         ) {
-
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.White)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Color.White)
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
                     text = "FluEJ",
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
-                    color = Color.Black
+                    color = Color.Black,
                 )
 
                 Text(
                     text = "Gestão de membros",
                     fontSize = 12.sp,
-                    color = Color.DarkGray
+                    color = Color.DarkGray,
                 )
             }
 
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     text = "PONTOS PASSIVOS POR CARGO",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    color = Color.Black
+                    color = Color.Black,
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
 
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFFBDBDBD))
-                        .border(1.dp, Color(0xFFAAAAAA))
-                        .padding(vertical = 8.dp, horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFFBDBDBD))
+                            .border(1.dp, Color(0xFFAAAAAA))
+                            .padding(vertical = 8.dp, horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "Cargo",
                         modifier = Modifier.weight(1f),
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
 
                     Text(
@@ -142,42 +146,45 @@ fun TelaPontosScreen(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
-                        lineHeight = 12.sp
+                        lineHeight = 12.sp,
                     )
                 }
 
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .border(1.dp, Color(0xFFAAAAAA)),
-                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .border(1.dp, Color(0xFFAAAAAA)),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
                     items(
                         items = linhas,
-                        key = { it.id }
+                        key = { it.id },
                     ) { linha ->
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(Color.White)
-                                .border(
-                                    width = 0.5.dp,
-                                    color = Color(0xFFBBBBBB)
-                                )
-                                .padding(
-                                    horizontal = 8.dp,
-                                    vertical = 3.dp
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .background(Color.White)
+                                    .border(
+                                        width = 0.5.dp,
+                                        color = Color(0xFFBBBBBB),
+                                    )
+                                    .padding(
+                                        horizontal = 8.dp,
+                                        vertical = 3.dp,
+                                    ),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
                                 text = linha.cargo,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 4.dp),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .padding(end = 4.dp),
                                 fontSize = 10.sp,
-                                color = Color.DarkGray
+                                color = Color.DarkGray,
                             )
 
                             OutlinedTextField(
@@ -186,28 +193,31 @@ fun TelaPontosScreen(
                                     if (novoValor.all { it.isDigit() } &&
                                         novoValor.length <= 5
                                     ) {
-                                        val indice = linhas.indexOfFirst {
-                                            it.id == linha.id
-                                        }
+                                        val indice =
+                                            linhas.indexOfFirst {
+                                                it.id == linha.id
+                                            }
 
                                         if (indice >= 0) {
                                             linhas[indice] =
                                                 linhas[indice].copy(
-                                                    pontos = novoValor
+                                                    pontos = novoValor,
                                                 )
                                         }
                                     }
                                 },
                                 modifier = Modifier.weight(0.65f),
                                 singleLine = true,
-                                textStyle = MaterialTheme.typography.bodySmall.copy(
-                                    textAlign = TextAlign.Center,
-                                    fontSize = 11.sp
-                                ),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number
-                                ),
-                                shape = RoundedCornerShape(20.dp)
+                                textStyle =
+                                    MaterialTheme.typography.bodySmall.copy(
+                                        textAlign = TextAlign.Center,
+                                        fontSize = 11.sp,
+                                    ),
+                                keyboardOptions =
+                                    KeyboardOptions(
+                                        keyboardType = KeyboardType.Number,
+                                    ),
+                                shape = RoundedCornerShape(20.dp),
                             )
                         }
                     }
@@ -217,9 +227,10 @@ fun TelaPontosScreen(
 
                 Button(
                     onClick = {
-                        val valoresValidos = linhas.all {
-                            it.pontos.isNotBlank()
-                        }
+                        val valoresValidos =
+                            linhas.all {
+                                it.pontos.isNotBlank()
+                            }
 
                         scope.launch {
                             snackbarHostState.showSnackbar(
@@ -227,22 +238,24 @@ fun TelaPontosScreen(
                                     "Valores preparados! A persistência será integrada ao banco de dados."
                                 } else {
                                     "Preencha todos os campos de pontos."
-                                }
+                                },
                             )
                         }
                     },
-                    modifier = Modifier
-                        .fillMaxWidth(0.72f)
-                        .height(46.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(0.72f)
+                            .height(46.dp),
                     shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF252525)
-                    )
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF252525),
+                        ),
                 ) {
                     Text(
                         text = "Salvar",
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = Color.White,
                     )
                 }
             }
@@ -251,61 +264,65 @@ fun TelaPontosScreen(
 }
 
 @Composable
-private fun BarraInferiorPontos(
-    onNavigate: (String) -> Unit
-) {
-    val itens = listOf(
-        "Início" to "⌂",
-        "Membros" to "♧",
-        "Pontos" to "☆",
-        "Relatórios" to "▥"
-    )
+private fun BarraInferiorPontos(onNavigate: (String) -> Unit) {
+    val itens =
+        listOf(
+            "Início" to "⌂",
+            "Membros" to "♧",
+            "Pontos" to "☆",
+            "Relatórios" to "▥",
+        )
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.White)
-            .border(
-                width = 0.5.dp,
-                color = Color.LightGray
-            )
-            .padding(vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(Color.White)
+                .border(
+                    width = 0.5.dp,
+                    color = Color.LightGray,
+                )
+                .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         itens.forEach { (nome, simbolo) ->
             val selecionado = nome == "Pontos"
 
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(vertical = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     text = simbolo,
                     fontSize = 22.sp,
-                    color = if (selecionado) {
-                        Color.Black
-                    } else {
-                        Color.Gray
-                    }
+                    color =
+                        if (selecionado) {
+                            Color.Black
+                        } else {
+                            Color.Gray
+                        },
                 )
 
                 Text(
                     text = nome,
                     fontSize = 10.sp,
-                    fontWeight = if (selecionado) {
-                        FontWeight.Bold
-                    } else {
-                        FontWeight.Normal
-                    },
-                    color = if (selecionado) {
-                        Color.Black
-                    } else {
-                        Color.DarkGray
-                    },
-                    textAlign = TextAlign.Center
+                    fontWeight =
+                        if (selecionado) {
+                            FontWeight.Bold
+                        } else {
+                            FontWeight.Normal
+                        },
+                    color =
+                        if (selecionado) {
+                            Color.Black
+                        } else {
+                            Color.DarkGray
+                        },
+                    textAlign = TextAlign.Center,
                 )
             }
         }

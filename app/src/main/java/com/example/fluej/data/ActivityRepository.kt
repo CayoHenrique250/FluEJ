@@ -5,10 +5,9 @@ import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CancellationException
 
 class ActivityRepository(private val dao: ActivityDao) {
-
     suspend fun getPorPeriodo(
         inicio: String,
-        fim: String
+        fim: String,
     ): List<Activity> {
         return dao.getPorPeriodo(inicio, fim)
     }
@@ -26,28 +25,29 @@ class ActivityRepository(private val dao: ActivityDao) {
 
     suspend fun baixarDoSupabase() {
         try {
-            val remotas = supabase
-                .postgrest["atividades"]
-                .select()
-                .decodeList<Activity>()
+            val remotas =
+                supabase
+                    .postgrest["atividades"]
+                    .select()
+                    .decodeList<Activity>()
 
-            val pendentes = dao.getNaoSincronizadas()
-                .map { it.id }
-                .toSet()
+            val pendentes =
+                dao.getNaoSincronizadas()
+                    .map { it.id }
+                    .toSet()
 
             dao.insertAll(
                 remotas
                     .filter { it.id !in pendentes }
-                    .map { it.copy(isSynced = true) }
+                    .map { it.copy(isSynced = true) },
             )
-
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(
                 "SupabaseErro",
                 "Falha ao baixar atividades: ${e.message}",
-                e
+                e,
             )
         }
     }
@@ -59,18 +59,17 @@ class ActivityRepository(private val dao: ActivityDao) {
                 .upsert(atividade)
 
             dao.updateActivity(
-                atividade.copy(isSynced = true)
+                atividade.copy(isSynced = true),
             )
 
             true
-
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(
                 "SupabaseErro",
                 "Falha ao enviar atividade: ${e.message}",
-                e
+                e,
             )
 
             false

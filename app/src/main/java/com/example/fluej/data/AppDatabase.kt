@@ -6,7 +6,6 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-
 import com.example.fluej.data.api.ApiCache
 import com.example.fluej.data.api.ApiCacheDao
 
@@ -17,84 +16,87 @@ import com.example.fluej.data.api.ApiCacheDao
         Project::class,
         ProjectMember::class,
         ApiCache::class,
-        DesempenhoMensal::class
+        DesempenhoMensal::class,
     ],
     version = 9,
-    exportSchema = false
+    exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
-
     abstract fun memberDao(): MemberDao
+
     abstract fun activityDao(): ActivityDao
+
     abstract fun projectDao(): ProjectDao
+
     abstract fun apiCacheDao(): ApiCacheDao
+
     abstract fun desempenhoDao(): DesempenhoDao
 
     companion object {
-
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        private val MIGRATION_6_7 = object : Migration(6, 7) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
-                    """
-                    CREATE TABLE IF NOT EXISTS `api_cache` (
-                        `chave` TEXT NOT NULL,
-                        `json` TEXT NOT NULL,
-                        `atualizadoEm` INTEGER NOT NULL,
-                        PRIMARY KEY(`chave`)
+        private val MIGRATION_6_7 =
+            object : Migration(6, 7) {
+                override fun migrate(database: SupportSQLiteDatabase) {
+                    database.execSQL(
+                        """
+                        CREATE TABLE IF NOT EXISTS `api_cache` (
+                            `chave` TEXT NOT NULL,
+                            `json` TEXT NOT NULL,
+                            `atualizadoEm` INTEGER NOT NULL,
+                            PRIMARY KEY(`chave`)
+                        )
+                        """.trimIndent(),
                     )
-                    """.trimIndent()
-                )
+                }
             }
-        }
-        private val MIGRATION_7_8 = object : Migration(7, 8) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
-                    """
-                    CREATE TABLE IF NOT EXISTS `desempenho_mensal` (
-                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                        `mes` TEXT NOT NULL,
-                        `ordem` INTEGER NOT NULL,
-                        `pontos` INTEGER NOT NULL,
-                        `horas` REAL NOT NULL,
-                        `membrosAtivos` INTEGER NOT NULL,
-                        `projetosAtivos` INTEGER NOT NULL
+        private val MIGRATION_7_8 =
+            object : Migration(7, 8) {
+                override fun migrate(database: SupportSQLiteDatabase) {
+                    database.execSQL(
+                        """
+                        CREATE TABLE IF NOT EXISTS `desempenho_mensal` (
+                            `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                            `mes` TEXT NOT NULL,
+                            `ordem` INTEGER NOT NULL,
+                            `pontos` INTEGER NOT NULL,
+                            `horas` REAL NOT NULL,
+                            `membrosAtivos` INTEGER NOT NULL,
+                            `projetosAtivos` INTEGER NOT NULL
+                        )
+                        """.trimIndent(),
                     )
-                    """.trimIndent()
-                )
+                }
             }
-        }
-        
-        
-        private val MIGRATION_8_9 = object : Migration(8, 9) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
-                    """
-                    ALTER TABLE atividades
-                    ADD COLUMN projectId TEXT
-                    """.trimIndent()
-                )
-            }
-        }
 
-        
+        private val MIGRATION_8_9 =
+            object : Migration(8, 9) {
+                override fun migrate(database: SupportSQLiteDatabase) {
+                    database.execSQL(
+                        """
+                        ALTER TABLE atividades
+                        ADD COLUMN projectId TEXT
+                        """.trimIndent(),
+                    )
+                }
+            }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "fluej_database"
-                )
-                    .addMigrations(
-                        MIGRATION_6_7,
-                        MIGRATION_7_8,
-                        MIGRATION_8_9
+                val instance =
+                    Room.databaseBuilder(
+                        context.applicationContext,
+                        AppDatabase::class.java,
+                        "fluej_database",
                     )
-                    .fallbackToDestructiveMigration()
-                    .build()
+                        .addMigrations(
+                            MIGRATION_6_7,
+                            MIGRATION_7_8,
+                            MIGRATION_8_9,
+                        )
+                        .fallbackToDestructiveMigration()
+                        .build()
 
                 INSTANCE = instance
                 instance

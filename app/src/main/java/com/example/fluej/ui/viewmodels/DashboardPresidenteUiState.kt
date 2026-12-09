@@ -12,5 +12,5 @@ data class DashboardPresidenteUiState(
     val ranking: List<RankingItemDto> = emptyList(),
     val carregando: Boolean = false,
     val usandoCache: Boolean = false,
-    val erro: String? = null
+    val erro: String? = null,
 )

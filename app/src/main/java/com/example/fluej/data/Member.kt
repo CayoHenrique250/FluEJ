@@ -22,5 +22,5 @@ data class Member(
     val setor: String,
     val ativo: Boolean = true,
     @Transient
-    val isSynced: Boolean = false
+    val isSynced: Boolean = false,
 )

@@ -6,10 +6,12 @@ import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CancellationException
 
 class ProjectRepository(private val db: AppDatabase) {
-
     private val dao = db.projectDao()
 
-    suspend fun adicionarProjeto(project: Project, memberIds: List<String>) {
+    suspend fun adicionarProjeto(
+        project: Project,
+        memberIds: List<String>,
+    ) {
         val vinculos = memberIds.map { ProjectMember(projectId = project.id, memberId = it) }
         db.withTransaction {
             dao.insertProject(project)
@@ -19,14 +21,10 @@ class ProjectRepository(private val db: AppDatabase) {
     }
 
     suspend fun contarPorSetor(setor: String): Int = dao.contarPorSetor(setor)
-    
-    
-    suspend fun getProjetosLocais(): List<Project> =
-        dao.getAllProjects()
 
-    suspend fun getProjetosDoMembro(memberId: String): List<Project> =
-        dao.getProjectsByMember(memberId)
+    suspend fun getProjetosLocais(): List<Project> = dao.getAllProjects()
 
+    suspend fun getProjetosDoMembro(memberId: String): List<Project> = dao.getProjectsByMember(memberId)
 
     suspend fun sincronizarPendentes() {
         dao.getProjetosNaoSincronizados().forEach { projeto ->
@@ -56,15 +54,16 @@ class ProjectRepository(private val db: AppDatabase) {
             val projetos = supabase.postgrest["projetos"].select().decodeList<Project>()
             val projetosPendentes = dao.getProjetosNaoSincronizados().map { it.id }.toSet()
             dao.insertProjects(
-                projetos.filter { it.id !in projetosPendentes }.map { it.copy(isSynced = true) }
+                projetos.filter { it.id !in projetosPendentes }.map { it.copy(isSynced = true) },
             )
 
             val vinculos = supabase.postgrest["projeto_membros"].select().decodeList<ProjectMember>()
-            val vinculosPendentes = dao.getVinculosNaoSincronizados()
-                .map { it.projectId to it.memberId }.toSet()
+            val vinculosPendentes =
+                dao.getVinculosNaoSincronizados()
+                    .map { it.projectId to it.memberId }.toSet()
             dao.insertVinculos(
                 vinculos.filter { (it.projectId to it.memberId) !in vinculosPendentes }
-                    .map { it.copy(isSynced = true) }
+                    .map { it.copy(isSynced = true) },
             )
         } catch (e: CancellationException) {
             throw e

@@ -1,12 +1,17 @@
 package com.example.fluej.ui.screens
 import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
@@ -18,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,28 +32,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.fluej.ui.theme.FluEJTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.TextButton
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
 import com.example.fluej.R
-import androidx.compose.ui.layout.ContentScale
-import com.example.fluej.data.AuthRepository 
-import com.example.fluej.data.ResultadoLogin 
+import com.example.fluej.data.AuthRepository
+import com.example.fluej.data.ResultadoLogin
+import com.example.fluej.ui.theme.FluEJTheme
 import kotlinx.coroutines.launch
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll@Composable
-fun LoginScreen(onLoginSuccess: () -> Unit) {
 
+@Composable
+fun LoginScreen(onLoginSuccess: () -> Unit) {
     var email by remember { mutableStateOf(value = "") }
     var password by remember { mutableStateOf(value = "") }
     var isPasswordVisible by remember { mutableStateOf(value = false) }
@@ -58,23 +59,24 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
             painter = painterResource(id = R.drawable.logo_fluej),
             contentDescription = "Logo FluEJ",
             modifier = Modifier.fillMaxWidth(0.7f),
-            contentScale = ContentScale.FillWidth
+            contentScale = ContentScale.FillWidth,
         )
 
         Spacer(
-            modifier = Modifier.height(64.dp)
+            modifier = Modifier.height(64.dp),
         )
 
         OutlinedTextField(
@@ -86,20 +88,22 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             },
             shape = MaterialTheme.shapes.medium,
             singleLine = true,
-            label = {Text("E-mail")},
+            label = { Text("E-mail") },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Filled.Email,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email, imeAction = ImeAction.Next
-            ),
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next,
+                ),
             supportingText = {
                 if (isEmailError) Text(text = "O email não pode ser vazio!")
             },
-            isError = isEmailError
+            isError = isEmailError,
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -116,22 +120,21 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Filled.Lock,
-                    contentDescription = null
+                    contentDescription = null,
                 )
-
             },
             trailingIcon = {
                 IconButton(
-                    onClick = {isPasswordVisible = !isPasswordVisible}
+                    onClick = { isPasswordVisible = !isPasswordVisible },
                 ) {
                     Icon(
                         imageVector =
-                            if(isPasswordVisible) {
+                            if (isPasswordVisible) {
                                 Icons.Outlined.Visibility
                             } else {
                                 Icons.Outlined.VisibilityOff
                             },
-                        contentDescription = null
+                        contentDescription = null,
                     )
                 }
             },
@@ -141,8 +144,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                 } else {
                     PasswordVisualTransformation()
                 },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
-
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
         )
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -170,7 +172,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             },
             enabled = !isLoading,
             modifier = Modifier.fillMaxWidth(0.75f),
-            shape = MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.medium,
         ) {
             Text("Entrar", modifier = Modifier.padding(vertical = 8.dp))
         }

@@ -7,9 +7,15 @@ import java.util.zip.ZipOutputStream
 object XlsxWriter {
     const val MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
-    fun escrever(tabela: List<List<Any>>, saida: OutputStream) {
+    fun escrever(
+        tabela: List<List<Any>>,
+        saida: OutputStream,
+    ) {
         ZipOutputStream(saida).use { zip ->
-            fun parte(nome: String, conteudo: String) {
+            fun parte(
+                nome: String,
+                conteudo: String,
+            ) {
                 zip.putNextEntry(ZipEntry(nome))
                 zip.write(conteudo.toByteArray(Charsets.UTF_8))
                 zip.closeEntry()
@@ -65,11 +71,12 @@ object XlsxWriter {
         return sb.toString()
     }
 
-    private fun escapar(texto: String): String = texto
-        .replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace("\"", "&quot;")
+    private fun escapar(texto: String): String =
+        texto
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
 
     private const val CONTENT_TYPES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>"""

@@ -42,7 +42,7 @@ private fun larguraColuna(indice: Int): Dp = if (indice == 0) 150.dp else 110.dp
 fun ReportGeneratedScreen(
     onNavigateBottomBar: (String) -> Unit,
     onBack: () -> Unit,
-    viewModel: ReportsViewModel = activityReportsViewModel()
+    viewModel: ReportsViewModel = activityReportsViewModel(),
 ) {
     val context = LocalContext.current
     val relatorio = viewModel.relatorio
@@ -54,9 +54,10 @@ fun ReportGeneratedScreen(
         }
     }
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument(XlsxWriter.MIME)
-    ) { uri -> if (uri != null) viewModel.exportar(uri) }
+    val exportLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument(XlsxWriter.MIME),
+        ) { uri -> if (uri != null) viewModel.exportar(uri) }
 
     Scaffold(
         containerColor = SurfaceLight,
@@ -69,39 +70,41 @@ fun ReportGeneratedScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Gestão de membros", fontSize = 14.sp, color = TextSecondary)
                     }
-                }
+                },
             )
         },
         bottomBar = {
             BottomNavBar(
                 selectedTab = Screen.ReportGenerated.route,
-                onNavigate = onNavigateBottomBar
+                onNavigate = onNavigateBottomBar,
             )
-        }
+        },
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState()),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 20.dp)
+                    .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Spacer(modifier = Modifier.height(10.dp))
 
             Box(
-                modifier = Modifier
-                    .size(72.dp)
-                    .clip(CircleShape)
-                    .border(2.dp, PrimaryDark, CircleShape),
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier
+                        .size(72.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, PrimaryDark, CircleShape),
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = "Sucesso",
                     tint = PrimaryDark,
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(40.dp),
                 )
             }
 
@@ -109,7 +112,7 @@ fun ReportGeneratedScreen(
                 text = "Relatório gerado com sucesso!",
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = TextPrimary
+                color = TextPrimary,
             )
 
             if (relatorio == null) {
@@ -118,35 +121,38 @@ fun ReportGeneratedScreen(
                 Text(
                     text = "Período: ${ReportDates.br(relatorio.inicio)} a ${ReportDates.br(relatorio.fim)}",
                     fontSize = 13.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
                 )
                 Text(
-                    text = "Cargo: ${viewModel.cargo ?: "Todos"}  •  Membro: " +
+                    text =
+                        "Cargo: ${viewModel.cargo ?: "Todos"}  •  Membro: " +
                             (viewModel.todosMembros.firstOrNull { it.id == viewModel.membroId }?.nome ?: "Todos"),
                     fontSize = 13.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
                 )
 
                 if (relatorio.totalPontos == 0 && relatorio.totalHoras == 0.0) {
                     Text(
                         "Não há pontos ou horas lançados neste período.",
                         fontSize = 12.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
                     )
                 }
 
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(1.dp, GrayBorder, RoundedCornerShape(8.dp))
-                        .background(CardBackground)
-                        .horizontalScroll(rememberScrollState())
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, GrayBorder, RoundedCornerShape(8.dp))
+                            .background(CardBackground)
+                            .horizontalScroll(rememberScrollState()),
                 ) {
                     Column {
                         Row(
-                            modifier = Modifier
-                                .background(GrayHeaderTable)
-                                .padding(vertical = 10.dp)
+                            modifier =
+                                Modifier
+                                    .background(GrayHeaderTable)
+                                    .padding(vertical = 10.dp),
                         ) {
                             relatorio.cabecalho.forEachIndexed { i, header ->
                                 Text(
@@ -155,7 +161,7 @@ fun ReportGeneratedScreen(
                                     modifier = Modifier.width(larguraColuna(i)),
                                     fontSize = 11.sp,
                                     textAlign = TextAlign.Center,
-                                    color = TextPrimary
+                                    color = TextPrimary,
                                 )
                             }
                         }
@@ -170,7 +176,7 @@ fun ReportGeneratedScreen(
                                         modifier = Modifier.width(larguraColuna(i)),
                                         fontSize = 11.sp,
                                         textAlign = TextAlign.Center,
-                                        color = TextPrimary
+                                        color = TextPrimary,
                                     )
                                 }
                             }
@@ -178,9 +184,10 @@ fun ReportGeneratedScreen(
                         }
 
                         Row(
-                            modifier = Modifier
-                                .background(GrayHeaderTable)
-                                .padding(vertical = 12.dp)
+                            modifier =
+                                Modifier
+                                    .background(GrayHeaderTable)
+                                    .padding(vertical = 12.dp),
                         ) {
                             relatorio.totalTexto().forEachIndexed { i, cell ->
                                 Text(
@@ -189,7 +196,7 @@ fun ReportGeneratedScreen(
                                     modifier = Modifier.width(larguraColuna(i)),
                                     fontSize = 11.sp,
                                     textAlign = TextAlign.Center,
-                                    color = TextPrimary
+                                    color = TextPrimary,
                                 )
                             }
                         }
@@ -202,17 +209,18 @@ fun ReportGeneratedScreen(
             Button(
                 onClick = { exportLauncher.launch(viewModel.nomeArquivo()) },
                 enabled = relatorio != null && relatorio.linhas.isNotEmpty(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
                 shape = RoundedCornerShape(25.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark)
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
             ) {
                 Icon(
                     imageVector = Icons.Default.Download,
                     contentDescription = "Baixar",
                     tint = Color.White,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Baixar Excel", color = Color.White, fontWeight = FontWeight.Bold)
@@ -220,11 +228,12 @@ fun ReportGeneratedScreen(
 
             OutlinedButton(
                 onClick = onBack,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
                 shape = RoundedCornerShape(25.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryDark)
+                border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryDark),
             ) {
                 Text("Voltar", color = PrimaryDark, fontWeight = FontWeight.Bold)
             }

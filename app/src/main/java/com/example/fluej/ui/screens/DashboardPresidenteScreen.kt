@@ -12,6 +12,12 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -21,13 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fluej.data.DesempenhoMensal
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.example.fluej.data.sampleDataDesempenho
 import com.example.fluej.data.api.RankingItemDto
 import com.example.fluej.data.formatarHoras
+import com.example.fluej.data.sampleDataDesempenho
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
 import com.example.fluej.ui.components.SinoNotificacoes
@@ -35,15 +37,13 @@ import com.example.fluej.ui.theme.*
 import com.example.fluej.ui.viewmodels.DashboardPresidenteViewModel
 import java.text.NumberFormat
 import java.util.Locale
-import androidx.compose.ui.Alignment
-import androidx.compose.runtime.collectAsState
 
 @Composable
 fun DashboardPresidenteScreen(
     onNavigateToRegister: () -> Unit,
     onNavigateBottomBar: (String) -> Unit,
     onLogout: () -> Unit,
-    viewModel: DashboardPresidenteViewModel = viewModel()
+    viewModel: DashboardPresidenteViewModel = viewModel(),
 ) {
     LaunchedEffect(Unit) { viewModel.atualizar() }
 
@@ -61,10 +61,12 @@ fun DashboardPresidenteScreen(
         erro = uiState.erro,
         onNavigateToRegister = onNavigateToRegister,
         onNavigateBottomBar = onNavigateBottomBar,
-        onLogout = onLogout
+        onLogout = onLogout,
     )
 }
+
 private const val RANKING_RESUMIDO = 3
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DashboardPresidenteConteudo(
@@ -79,7 +81,7 @@ private fun DashboardPresidenteConteudo(
     erro: String?,
     onNavigateToRegister: () -> Unit,
     onNavigateBottomBar: (String) -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
 ) {
     val formatoInteiro = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"))
     var desempenhoExpandido by remember { mutableStateOf(false) }
@@ -99,23 +101,24 @@ private fun DashboardPresidenteConteudo(
                     TextButton(onClick = onLogout) {
                         Text("Sair", color = TextPrimary)
                     }
-                }
+                },
             )
         },
         bottomBar = {
             BottomNavBar(
                 selectedTab = Screen.Home.route,
-                onNavigate = onNavigateBottomBar
+                onNavigate = onNavigateBottomBar,
             )
-        }
+        },
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 20.dp)
+                    .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (carregando) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -126,12 +129,12 @@ private fun DashboardPresidenteConteudo(
                     text = "Olá, Presidente!",
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp,
-                    color = TextPrimary
+                    color = TextPrimary,
                 )
                 Text(
                     text = "Aqui está um resumo da sua EJ.",
                     fontSize = 16.sp,
-                    color = TextPrimary
+                    color = TextPrimary,
                 )
             }
 
@@ -139,7 +142,7 @@ private fun DashboardPresidenteConteudo(
                 Text(
                     text = "Mostrando dados salvos no aparelho.",
                     fontSize = 11.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
                 )
             }
 
@@ -147,7 +150,7 @@ private fun DashboardPresidenteConteudo(
                 Text(
                     text = erro,
                     fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
 
@@ -155,24 +158,24 @@ private fun DashboardPresidenteConteudo(
                 CartaoMetrica(
                     valor = formatoInteiro.format(totalMembros),
                     rotulo = "Membros ativos",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 CartaoMetrica(
                     valor = totalProjetos.toString(),
                     rotulo = "Projetos ativos",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CartaoMetrica(
                     valor = formatoInteiro.format(totalPontos),
                     rotulo = "Total de pontos",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 CartaoMetrica(
                     valor = formatarHoras(totalHoras),
                     rotulo = "Total de horas",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
 
@@ -180,16 +183,16 @@ private fun DashboardPresidenteConteudo(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardBackground),
-                border = BorderStroke(1.dp, GrayBorder)
+                border = BorderStroke(1.dp, GrayBorder),
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text("Desempenho geral", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
                         Text(
@@ -197,7 +200,7 @@ private fun DashboardPresidenteConteudo(
                             fontSize = 12.sp,
                             color = TextPrimary,
                             textDecoration = TextDecoration.Underline,
-                            modifier = Modifier.clickable { desempenhoExpandido = !desempenhoExpandido }
+                            modifier = Modifier.clickable { desempenhoExpandido = !desempenhoExpandido },
                         )
                     }
                     Text("Pontos por mês", fontSize = 11.sp, color = TextSecondary)
@@ -209,14 +212,14 @@ private fun DashboardPresidenteConteudo(
                 text = "Ranking de pontuações",
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
-                color = TextPrimary
+                color = TextPrimary,
             )
             if (ranking.isEmpty()) {
                 if (!carregando && erro == null) {
                     Text(
                         text = "Nenhum membro no ranking ainda.",
                         fontSize = 13.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
                     )
                 }
             } else {
@@ -230,9 +233,10 @@ private fun DashboardPresidenteConteudo(
                         fontSize = 12.sp,
                         color = TextPrimary,
                         textDecoration = TextDecoration.Underline,
-                        modifier = Modifier
-                            .align(Alignment.End)
-                            .clickable { rankingExpandido = !rankingExpandido }
+                        modifier =
+                            Modifier
+                                .align(Alignment.End)
+                                .clickable { rankingExpandido = !rankingExpandido },
                     )
                 }
             }
@@ -240,20 +244,20 @@ private fun DashboardPresidenteConteudo(
                 text = "Ações rápidas",
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
-                color = TextPrimary
+                color = TextPrimary,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AcaoRapida(
                     texto = "Cadastrar membros",
                     icone = Icons.Default.PersonAdd,
                     modifier = Modifier.weight(1f),
-                    onClick = onNavigateToRegister
+                    onClick = onNavigateToRegister,
                 )
                 AcaoRapida(
                     texto = "Registrar pontos",
                     icone = Icons.Default.Star,
                     modifier = Modifier.weight(1f),
-                    onClick = { onNavigateBottomBar(Screen.Pontos.route) }
+                    onClick = { onNavigateBottomBar(Screen.Pontos.route) },
                 )
             }
 
@@ -267,14 +271,14 @@ private fun AcaoRapida(
     texto: String,
     icone: ImageVector,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.height(52.dp),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, GrayBorder),
-        contentPadding = PaddingValues(horizontal = 8.dp)
+        contentPadding = PaddingValues(horizontal = 8.dp),
     ) {
         Icon(icone, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(8.dp))
@@ -292,19 +296,20 @@ private fun DashboardPresidentePreview() {
             totalPontos = 2450,
             totalHoras = 245.0,
             desempenho = sampleDataDesempenho,
-            ranking = listOf(
-                RankingItemDto("1", "Ana Clara", "Diretora", "Projetos", 90, 9.0),
-                RankingItemDto("2", "Bruno Lima", "Analista", "Comercial", 75, 7.5),
-                RankingItemDto("3", "Carla Souza", "Analista", "Financeiro", 60, 6.0),
-                RankingItemDto("4", "Diego Alves", "Trainee", "Projetos", 20, 2.0),
-                RankingItemDto("5", "Eduarda Reis", "Trainee", "Comercial", 10, 1.0)
-            ),
+            ranking =
+                listOf(
+                    RankingItemDto("1", "Ana Clara", "Diretora", "Projetos", 90, 9.0),
+                    RankingItemDto("2", "Bruno Lima", "Analista", "Comercial", 75, 7.5),
+                    RankingItemDto("3", "Carla Souza", "Analista", "Financeiro", 60, 6.0),
+                    RankingItemDto("4", "Diego Alves", "Trainee", "Projetos", 20, 2.0),
+                    RankingItemDto("5", "Eduarda Reis", "Trainee", "Comercial", 10, 1.0),
+                ),
             carregando = false,
             usandoCache = false,
             erro = null,
             onNavigateToRegister = {},
             onNavigateBottomBar = {},
-            onLogout = {}
+            onLogout = {},
         )
     }
 }

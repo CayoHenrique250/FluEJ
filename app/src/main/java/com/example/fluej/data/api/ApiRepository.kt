@@ -7,13 +7,13 @@ import kotlinx.serialization.serializer
 
 data class ApiResultado<T>(
     val dados: T,
-    val deCache: Boolean,           
-    val atualizadoEm: Long? = null
+    val deCache: Boolean,
+    val atualizadoEm: Long? = null,
 )
 
 class ApiRepository(
     private val cacheDao: ApiCacheDao,
-    private val api: FluejApi = ApiClient.api
+    private val api: FluejApi = ApiClient.api,
 ) {
     private val json = ApiClient.json
 
@@ -27,14 +27,14 @@ class ApiRepository(
 
     private suspend inline fun <reified T> comCache(
         chave: String,
-        buscar: suspend () -> T
+        buscar: suspend () -> T,
     ): ApiResultado<T> {
         val usuario = supabase.auth.currentUserOrNull()?.id.orEmpty()
         val chaveFinal = "$usuario:$chave"
         return try {
             val dados = buscar()
             cacheDao.salvar(
-                ApiCache(chaveFinal, json.encodeToString(serializer<T>(), dados), System.currentTimeMillis())
+                ApiCache(chaveFinal, json.encodeToString(serializer<T>(), dados), System.currentTimeMillis()),
             )
             ApiResultado(dados, deCache = false)
         } catch (e: CancellationException) {
@@ -44,7 +44,7 @@ class ApiRepository(
             ApiResultado(
                 dados = json.decodeFromString(serializer<T>(), salvo.json),
                 deCache = true,
-                atualizadoEm = salvo.atualizadoEm
+                atualizadoEm = salvo.atualizadoEm,
             )
         }
     }
