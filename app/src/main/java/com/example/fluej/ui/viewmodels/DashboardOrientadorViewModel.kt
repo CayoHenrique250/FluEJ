@@ -2,14 +2,14 @@ package com.example.fluej.ui.viewmodels
 
 import android.app.Application
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fluej.data.ActivityRepository
 import com.example.fluej.data.AppDatabase
 import com.example.fluej.data.MemberRepository
 import com.example.fluej.data.Periodo
+import com.example.fluej.data.PontosTempo
+import com.example.fluej.data.ProjectRepository
 import com.example.fluej.data.ReportDates
 import com.example.fluej.data.api.ApiRepository
 import com.example.fluej.data.repository.DashboardRepository
@@ -20,61 +20,71 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DashboardOrientadorViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository =
+    private val database = AppDatabase.getDatabase(application)
+    private val dashboardRepository =
         DashboardRepository(
-            desempenhoDao = AppDatabase.getDatabase(application).desempenhoDao(),
-            apiRepository = ApiRepository(AppDatabase.getDatabase(application).apiCacheDao()),
+            desempenhoDao = database.desempenhoDao(),
+            apiRepository = ApiRepository(database.apiCacheDao()),
         )
-    private val memberRepository = MemberRepository(AppDatabase.getDatabase(application).memberDao())
-    private val activityRepository = ActivityRepository(AppDatabase.getDatabase(application).activityDao())
+    private val memberRepository = MemberRepository(database.memberDao())
+    private val activityRepository = ActivityRepository(database.activityDao())
+    private val projectRepository = ProjectRepository(database)
 
     private val _uiState = MutableStateFlow(DashboardOrientadorUiState())
     val uiState = _uiState.asStateFlow()
 
     fun atualizar() {
         viewModelScope.launch {
-            _uiState.update { estado -> estado.copy(carregando = true) }
+            _uiState.update { it.copy(carregando = true) }
             try {
-                val registros = repository.desempenhoMensal()
+                val historico = dashboardRepository.desempenhoMensal()
+                memberRepository.sincronizarPendentes()
+                activityRepository.sincronizarPendentes()
+                projectRepository.sincronizarPendentes()
+                memberRepository.baixarDoSupabase()
+                activityRepository.baixarDoSupabase()
+                projectRepository.baixarDoSupabase()
+
+                val membros = memberRepository.getMembrosLocais().filter { it.ativo }
+                val (inicio, fim) = ReportDates.intervalo(Periodo.MENSAL)
+                val totais = activityRepository.totaisPorMembro(inicio, fim)
+
+                val ranking =
+                    membros.map { membro ->
+                        val pontuacao = totais[membro.id]
+                        RankingItem(
+                            nome = membro.nome,
+                            pontosAtivos = pontuacao?.pontosAtivos ?: 0f,
+                            pontosPassivos = pontuacao?.pontosPassivos ?: 0f,
+                        )
+                    }.sortedWith(
+                        compareByDescending<RankingItem> { PontosTempo.paraMinutos(it.pontos) }
+                            .thenBy { it.nome.lowercase() },
+                    )
+
+                val ativos = PontosTempo.somar(ranking.map { it.pontosAtivos })
+                val passivos = PontosTempo.somar(ranking.map { it.pontosPassivos })
+                val total = PontosTempo.somar(listOf(ativos, passivos))
+
                 _uiState.update { estado ->
                     estado.copy(
-                        desempenho = registros,
-                        totalPontos = registros.sumOf { it.pontos },
-                        totalHoras = registros.sumOf { it.horas },
-                        totalMembros = registros.lastOrNull()?.membrosAtivos ?: 0,
-                        totalProjetos = registros.lastOrNull()?.projetosAtivos ?: 0,
+                        desempenho = historico,
+                        ranking = ranking,
+                        totalMembros = membros.size,
+                        totalProjetos = projectRepository.getProjetosLocais().size,
+                        totalPontosAtivos = ativos,
+                        totalPontosPassivos = passivos,
+                        totalPontos = total,
+                        totalHoras = PontosTempo.horasDecimais(total),
                     )
                 }
-                carregarRanking()
-                try {
-                    memberRepository.baixarDoSupabase()
-                    activityRepository.baixarDoSupabase()
-                    carregarRanking()
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.e("ApiErro", "Ranking: ${e.message}", e)
-                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("ApiErro", "Dashboard orientador: ${e.message}", e)
             } finally {
-                _uiState.update { estado -> estado.copy(carregando = false) }
+                _uiState.update { it.copy(carregando = false) }
             }
         }
-    }
-
-    private suspend fun carregarRanking() {
-        val (inicio, fim) = ReportDates.intervalo(Periodo.MENSAL)
-
-        val membros = memberRepository.getMembrosLocais().filter { it.ativo }
-
-        val pontosPorMembro =
-            activityRepository.getPorPeriodo(inicio, fim)
-                .groupBy { it.memberId }
-                .mapValues { (_, lista) -> lista.sumOf { it.pontos } }
-
-        val rankingCalculado =
-            membros
-                .map { RankingItem(it.nome, pontosPorMembro[it.id] ?: 0) }
-                .sortedWith(compareByDescending<RankingItem> { it.pontos }.thenBy { it.nome.lowercase() })
-        _uiState.update { estado -> estado.copy(ranking = rankingCalculado) }
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -33,6 +32,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fluej.data.Options
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
+import com.example.fluej.ui.components.MensagensCarregamento
+import com.example.fluej.ui.components.TelaComCarregamento
 import com.example.fluej.ui.viewmodels.MembrosViewModel
 
 @Composable
@@ -97,88 +98,86 @@ fun TelaMembrosScreen(
             )
         },
     ) { paddingValues ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFFF0F0F0))
-                    .padding(paddingValues),
+        TelaComCarregamento(
+            carregando = viewModel.carregando,
+            mensagens = MensagensCarregamento.carregamentoMembros,
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
         ) {
-            Row(
+            Column(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
-                        .background(Color.White)
-                        .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        .fillMaxSize()
+                        .background(Color(0xFFF0F0F0)),
             ) {
-                Text(
-                    text = "FluEJ",
-                    fontWeight = FontWeight.Bold,
-                )
-
-                Text(text = "Gestão de membros")
-            }
-
-            if (viewModel.carregando) {
-                LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            BarraBusca(
-                texto = busca,
-                onTextoChange = { busca = it },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-            )
-
-            FiltrosMembros(
-                filtros = filtros,
-                filtroSelecionado = filtro,
-                onFiltroChange = { filtro = it },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp),
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            LazyColumn(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                contentPadding =
-                    PaddingValues(
-                        horizontal = 12.dp,
-                        vertical = 4.dp,
-                    ),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                items(
-                    items = membrosFiltrados,
-                    key = { membro -> membro.id },
-                ) { membro ->
-                    // A navegação decide qual tela abrir conforme o perfil logado.
-                    CardMembro(
-                        membro = membro,
-                        onClick = {
-                            onMembroClick(membro)
-                        },
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .background(Color.White)
+                            .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = "FluEJ",
+                        fontWeight = FontWeight.Bold,
                     )
+
+                    Text(text = "Gestão de membros")
                 }
 
-                if (membrosFiltrados.isEmpty() && !viewModel.carregando) {
-                    item {
-                        Text(
-                            text = "Nenhum membro encontrado.",
-                            modifier = Modifier.padding(16.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
+                BarraBusca(
+                    texto = busca,
+                    onTextoChange = { busca = it },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                )
+
+                FiltrosMembros(
+                    filtros = filtros,
+                    filtroSelecionado = filtro,
+                    onFiltroChange = { filtro = it },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp),
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                LazyColumn(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                    contentPadding =
+                        PaddingValues(
+                            horizontal = 12.dp,
+                            vertical = 4.dp,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(
+                        items = membrosFiltrados,
+                        key = { membro -> membro.id },
+                    ) { membro ->
+                        CardMembro(
+                            membro = membro,
+                            onClick = {
+                                onMembroClick(membro)
+                            },
                         )
+                    }
+
+                    if (membrosFiltrados.isEmpty() && !viewModel.carregando) {
+                        item {
+                            Text(
+                                text = "Nenhum membro encontrado.",
+                                modifier = Modifier.padding(16.dp),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 }
             }

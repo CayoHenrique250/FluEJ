@@ -28,11 +28,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fluej.data.DesempenhoMensal
+import com.example.fluej.data.PontosTempo
 import com.example.fluej.data.formatarHoras
 import com.example.fluej.data.sampleDataDesempenho
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
+import com.example.fluej.ui.components.MensagensCarregamento
 import com.example.fluej.ui.components.SinoNotificacoes
+import com.example.fluej.ui.components.TelaComCarregamento
 import com.example.fluej.ui.theme.*
 import com.example.fluej.ui.viewmodels.DashboardOrientadorViewModel
 import com.example.fluej.ui.viewmodels.RankingItem
@@ -52,6 +55,8 @@ fun DashboardOrientadorScreen(
     DashboardOrientadorConteudo(
         totalMembros = uiState.totalMembros,
         totalProjetos = uiState.totalProjetos,
+        totalPontosAtivos = uiState.totalPontosAtivos,
+        totalPontosPassivos = uiState.totalPontosPassivos,
         totalPontos = uiState.totalPontos,
         totalHoras = uiState.totalHoras,
         desempenho = uiState.desempenho,
@@ -69,7 +74,9 @@ private const val RANKING_RESUMIDO = 2
 private fun DashboardOrientadorConteudo(
     totalMembros: Int,
     totalProjetos: Int,
-    totalPontos: Int,
+    totalPontosAtivos: Float,
+    totalPontosPassivos: Float,
+    totalPontos: Float,
     totalHoras: Double,
     desempenho: List<DesempenhoMensal>,
     ranking: List<RankingItem>,
@@ -103,119 +110,137 @@ private fun DashboardOrientadorConteudo(
             )
         },
     ) { paddingValues ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(horizontal = 20.dp)
-                    .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        TelaComCarregamento(
+            carregando = carregando,
+            mensagens = MensagensCarregamento.dashboardGeral,
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
         ) {
-            if (carregando) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-
-            Column {
-                Text(
-                    text = "Olá, Orientador!",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
-                    color = TextPrimary,
-                )
-                Text(
-                    text = "Aqui está um resumo da sua EJ.",
-                    fontSize = 16.sp,
-                    color = TextPrimary,
-                )
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CartaoMetrica(
-                    valor = formatoInteiro.format(totalMembros),
-                    rotulo = "Membros ativos",
-                    modifier = Modifier.weight(1f),
-                )
-                CartaoMetrica(
-                    valor = totalProjetos.toString(),
-                    rotulo = "Projetos ativos",
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CartaoMetrica(
-                    valor = formatoInteiro.format(totalPontos),
-                    rotulo = "Total de pontos",
-                    modifier = Modifier.weight(1f),
-                )
-                CartaoMetrica(
-                    valor = formatarHoras(totalHoras),
-                    rotulo = "Total de horas",
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = CardBackground),
-                border = BorderStroke(1.dp, GrayBorder),
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp)
+                        .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                Column {
+                    Text(
+                        text = "Olá, Orientador!",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp,
+                        color = TextPrimary,
+                    )
+                    Text(
+                        text = "Aqui está um resumo da sua EJ.",
+                        fontSize = 16.sp,
+                        color = TextPrimary,
+                    )
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CartaoMetrica(
+                        valor = formatoInteiro.format(totalMembros),
+                        rotulo = "Membros ativos",
+                        modifier = Modifier.weight(1f),
+                    )
+                    CartaoMetrica(
+                        valor = totalProjetos.toString(),
+                        rotulo = "Projetos ativos",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CartaoMetrica(
+                        valor = PontosTempo.formatar(totalPontosAtivos),
+                        rotulo = "Pontos ativos (H.MM)",
+                        modifier = Modifier.weight(1f),
+                    )
+                    CartaoMetrica(
+                        valor = PontosTempo.formatar(totalPontosPassivos),
+                        rotulo = "Pontos passivos (H.MM)",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CartaoMetrica(
+                        valor = PontosTempo.formatar(totalPontos),
+                        rotulo = "Total (H.MM)",
+                        modifier = Modifier.weight(1f),
+                    )
+                    CartaoMetrica(
+                        valor = formatarHoras(totalHoras),
+                        rotulo = "Horas acumuladas",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = CardBackground),
+                    border = BorderStroke(1.dp, GrayBorder),
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("Desempenho geral", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("Desempenho geral", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
+                            Text(
+                                text = if (desempenhoExpandido) "Ver menos" else "Ver mais",
+                                fontSize = 12.sp,
+                                color = TextPrimary,
+                                textDecoration = TextDecoration.Underline,
+                                modifier = Modifier.clickable { desempenhoExpandido = !desempenhoExpandido },
+                            )
+                        }
+                        Text("Pontos por mês", fontSize = 11.sp, color = TextSecondary)
+                        GraficoBarras(valores = if (desempenhoExpandido) desempenho else desempenho.take(6))
+                    }
+                }
+                Text(
+                    text = "Ranking de pontuações",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = TextPrimary,
+                )
+                val rankingVisivel = if (rankingExpandido) ranking else ranking.take(RANKING_RESUMIDO)
+                val maxPontosMinutos = ranking.maxOfOrNull { PontosTempo.paraMinutos(it.pontos) } ?: 0L
+                if (ranking.isEmpty()) {
+                    Text(
+                        text = "Nenhum membro cadastrado ainda.",
+                        fontSize = 13.sp,
+                        color = TextSecondary,
+                    )
+                } else {
+                    rankingVisivel.forEach { item ->
+                        LinhaRanking(
+                            nome = item.nome,
+                            pontosAtivos = item.pontosAtivos,
+                            pontosPassivos = item.pontosPassivos,
+                            maximoMinutos = maxPontosMinutos,
+                        )
+                    }
+                    if (ranking.size > RANKING_RESUMIDO) {
                         Text(
-                            text = if (desempenhoExpandido) "Ver menos" else "Ver mais",
+                            text = if (rankingExpandido) "Ver menos" else "Ver mais",
                             fontSize = 12.sp,
                             color = TextPrimary,
                             textDecoration = TextDecoration.Underline,
-                            modifier = Modifier.clickable { desempenhoExpandido = !desempenhoExpandido },
+                            modifier =
+                                Modifier
+                                    .align(Alignment.End)
+                                    .clickable { rankingExpandido = !rankingExpandido },
                         )
                     }
-                    Text("Pontos por mês", fontSize = 11.sp, color = TextSecondary)
-                    GraficoBarras(valores = if (desempenhoExpandido) desempenho else desempenho.take(6))
                 }
-            }
-            Text(
-                text = "Ranking de pontuações",
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                color = TextPrimary,
-            )
-            val rankingVisivel = if (rankingExpandido) ranking else ranking.take(RANKING_RESUMIDO)
-            val maxPontos = ranking.maxOfOrNull { it.pontos } ?: 0
-            if (ranking.isEmpty()) {
-                Text(
-                    text = "Nenhum membro cadastrado ainda.",
-                    fontSize = 13.sp,
-                    color = TextSecondary,
-                )
-            } else {
-                rankingVisivel.forEach { item ->
-                    LinhaRanking(nome = item.nome, pontos = item.pontos, maximo = maxPontos)
-                }
-                if (ranking.size > RANKING_RESUMIDO) {
-                    Text(
-                        text = if (rankingExpandido) "Ver menos" else "Ver mais",
-                        fontSize = 12.sp,
-                        color = TextPrimary,
-                        textDecoration = TextDecoration.Underline,
-                        modifier =
-                            Modifier
-                                .align(Alignment.End)
-                                .clickable { rankingExpandido = !rankingExpandido },
-                    )
-                }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
     }
 }
@@ -256,7 +281,7 @@ fun CartaoMetrica(
 
 @Composable
 fun GraficoBarras(valores: List<DesempenhoMensal>) {
-    val maximo = (valores.maxOfOrNull { it.pontos } ?: 1).coerceAtLeast(1)
+    val maximo = (valores.maxOfOrNull { PontosTempo.paraMinutos(it.pontos) } ?: 1L).coerceAtLeast(1L)
     Column {
         Row(
             modifier =
@@ -276,7 +301,7 @@ fun GraficoBarras(valores: List<DesempenhoMensal>) {
                     Box(
                         modifier =
                             Modifier
-                                .fillMaxHeight(registro.pontos.toFloat() / maximo)
+                                .fillMaxHeight((PontosTempo.paraMinutos(registro.pontos).toFloat() / maximo.toFloat()).coerceIn(0.02f, 1f))
                                 .width(20.dp)
                                 .background(
                                     color = TextSecondary,
@@ -316,17 +341,23 @@ fun GraficoBarras(valores: List<DesempenhoMensal>) {
 @Composable
 fun LinhaRanking(
     nome: String,
-    pontos: Int,
-    maximo: Int,
+    pontosAtivos: Float,
+    pontosPassivos: Float,
+    maximoMinutos: Long,
 ) {
-    val fracao = (pontos.toFloat() / maximo.coerceAtLeast(1)).coerceIn(0f, 1f)
+    val total = PontosTempo.somar(listOf(pontosAtivos, pontosPassivos))
+    val minutosTotal = PontosTempo.paraMinutos(total)
+    val fracao =
+        (minutosTotal.toFloat() / maximoMinutos.coerceAtLeast(1L).toFloat())
+            .coerceIn(0f, 1f)
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(50),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
         border = BorderStroke(1.dp, GrayBorder),
     ) {
-        Box(modifier = Modifier.fillMaxWidth().height(48.dp)) {
+        Box(modifier = Modifier.fillMaxWidth().height(58.dp)) {
             Box(
                 modifier =
                     Modifier
@@ -335,17 +366,11 @@ fun LinhaRanking(
                         .background(GrayBorder, RoundedCornerShape(50)),
             )
             Row(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 8.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    modifier =
-                        Modifier
-                            .size(32.dp)
-                            .background(PrimaryDark, CircleShape),
+                    modifier = Modifier.size(32.dp).background(PrimaryDark, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -356,14 +381,27 @@ fun LinhaRanking(
                     )
                 }
                 Spacer(modifier = Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = nome,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        color = TextPrimary,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = "Ativos ${PontosTempo.formatar(pontosAtivos)} · Passivos ${PontosTempo.formatar(pontosPassivos)}",
+                        fontSize = 10.sp,
+                        color = TextSecondary,
+                        maxLines = 1,
+                    )
+                }
                 Text(
-                    text = nome,
-                    modifier = Modifier.weight(1f),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
+                    text = "${PontosTempo.formatar(total)} H.MM",
+                    fontSize = 12.sp,
                     color = TextPrimary,
+                    fontWeight = FontWeight.SemiBold,
                 )
-                Text(text = "$pontos pts", fontSize = 12.sp, color = TextPrimary)
                 Spacer(modifier = Modifier.width(8.dp))
             }
         }
@@ -377,14 +415,16 @@ private fun DashboardOrientadorPreview() {
         DashboardOrientadorConteudo(
             totalMembros = 28,
             totalProjetos = 5,
-            totalPontos = 2450,
+            totalPontosAtivos = 18.30f,
+            totalPontosPassivos = 5.15f,
+            totalPontos = 23.45f,
             totalHoras = 245.0,
             desempenho = sampleDataDesempenho,
             ranking =
                 listOf(
-                    RankingItem("Ana Clara", 60),
-                    RankingItem("Bruno Lima", 55),
-                    RankingItem("Carla Souza", 40),
+                    RankingItem("Ana Clara", 1.30f, 0.45f),
+                    RankingItem("Bruno Lima", 1.15f, 0.20f),
+                    RankingItem("Carla Souza", 0.30f, 0.10f),
                 ),
             carregando = false,
             onNavigateBottomBar = {},

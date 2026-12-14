@@ -1,7 +1,5 @@
 package com.example.fluej.ui.pontos
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,12 +8,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -23,307 +31,249 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fluej.data.PontosTempo
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
-import kotlinx.coroutines.launch
+import com.example.fluej.ui.components.MensagensCarregamento
+import com.example.fluej.ui.components.TelaComCarregamento
+import com.example.fluej.ui.theme.CardBackground
+import com.example.fluej.ui.theme.PrimaryDark
+import com.example.fluej.ui.viewmodels.PontosPassivosViewModel
 
-private data class CargoPontos(
-    val id: Int,
-    val cargo: String,
-    val pontos: String,
-)
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaPontosScreen(
     onBack: () -> Unit = {},
     onNavigateBottomBar: (String) -> Unit = {},
+    viewModel: PontosPassivosViewModel = viewModel(),
 ) {
-    val linhas =
-        remember {
-            mutableStateListOf(
-                CargoPontos(1, "Presidente", "20"),
-                CargoPontos(2, "Gestor de RH", "15"),
-                CargoPontos(3, "Membro de RH", "10"),
-                CargoPontos(4, "Gestor de Projetos", "15"),
-                CargoPontos(5, "Membro de Projetos", "5"),
-                CargoPontos(6, "Gestor de Projetos", "15"),
-                CargoPontos(7, "Membro de Projetos", "5"),
-                CargoPontos(8, "Gestor de Marketing", "5"),
-            )
-        }
+    val snackbarHost = remember { SnackbarHostState() }
 
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        viewModel.carregar()
+    }
+
+    LaunchedEffect(viewModel.mensagem, viewModel.erro) {
+        val texto = viewModel.erro ?: viewModel.mensagem
+        if (!texto.isNullOrBlank()) {
+            snackbarHost.showSnackbar(texto)
+            viewModel.limparMensagens()
+        }
+    }
+
+    val carregando = viewModel.carregando || viewModel.salvando || viewModel.creditando
 
     Scaffold(
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
-        },
+        snackbarHost = { SnackbarHost(snackbarHost) },
         bottomBar = {
             BottomNavBar(
                 selectedTab = Screen.Pontos.route,
                 onNavigate = onNavigateBottomBar,
             )
         },
-        containerColor = Color(0xFFF1F1F1),
     ) { padding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+        TelaComCarregamento(
+            carregando = carregando,
+            mensagens =
+                when {
+                    viewModel.salvando -> MensagensCarregamento.salvandoPontosPassivos
+                    viewModel.creditando -> MensagensCarregamento.creditandoPontosPassivos
+                    else -> MensagensCarregamento.carregandoPontosPassivos
+                },
+            modifier = Modifier.fillMaxSize().padding(padding),
         ) {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .background(Color.White)
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = "FluEJ",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = Color.Black,
-                )
-
-                Text(
-                    text = "Gestão de membros",
-                    fontSize = 12.sp,
-                    color = Color.DarkGray,
-                )
-            }
-
             Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
             ) {
-                Text(
-                    text = "PONTOS PASSIVOS POR CARGO",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    color = Color.Black,
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .background(Color(0xFFBDBDBD))
-                            .border(1.dp, Color(0xFFAAAAAA))
-                            .padding(vertical = 8.dp, horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Cargo",
-                        modifier = Modifier.weight(1f),
-                        fontSize = 12.sp,
+                        text = "Pontuação passiva",
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-
                     Text(
-                        text = "Pontos\nsemanais",
-                        modifier = Modifier.weight(0.65f),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 12.sp,
+                        text = "Configure a duração semanal atribuída a cada cargo.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
-                LazyColumn(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .border(1.dp, Color(0xFFAAAAAA)),
-                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        ),
                 ) {
-                    items(
-                        items = linhas,
-                        key = { it.id },
-                    ) { linha ->
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .background(Color.White)
-                                    .border(
-                                        width = 0.5.dp,
-                                        color = Color(0xFFBBBBBB),
-                                    )
-                                    .padding(
-                                        horizontal = 8.dp,
-                                        vertical = 3.dp,
-                                    ),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AccessTime,
+                            contentDescription = null,
+                            tint = PrimaryDark,
+                        )
+                        Column {
+                            Text("Formato H.MM", fontWeight = FontWeight.SemiBold)
                             Text(
-                                text = linha.cargo,
-                                modifier =
-                                    Modifier
-                                        .weight(1f)
-                                        .padding(end = 4.dp),
-                                fontSize = 10.sp,
-                                color = Color.DarkGray,
-                            )
-
-                            OutlinedTextField(
-                                value = linha.pontos,
-                                onValueChange = { novoValor ->
-                                    if (novoValor.all { it.isDigit() } &&
-                                        novoValor.length <= 5
-                                    ) {
-                                        val indice =
-                                            linhas.indexOfFirst {
-                                                it.id == linha.id
-                                            }
-
-                                        if (indice >= 0) {
-                                            linhas[indice] =
-                                                linhas[indice].copy(
-                                                    pontos = novoValor,
-                                                )
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.weight(0.65f),
-                                singleLine = true,
-                                textStyle =
-                                    MaterialTheme.typography.bodySmall.copy(
-                                        textAlign = TextAlign.Center,
-                                        fontSize = 11.sp,
-                                    ),
-                                keyboardOptions =
-                                    KeyboardOptions(
-                                        keyboardType = KeyboardType.Number,
-                                    ),
-                                shape = RoundedCornerShape(20.dp),
+                                "1.30 = 1 hora e 30 minutos. Os minutos devem ficar entre 00 e 59.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(Modifier.height(14.dp))
 
-                Button(
-                    onClick = {
-                        val valoresValidos =
-                            linhas.all {
-                                it.pontos.isNotBlank()
-                            }
-
-                        scope.launch {
-                            snackbarHostState.showSnackbar(
-                                if (valoresValidos) {
-                                    "Valores preparados! A persistência será integrada ao banco de dados."
-                                } else {
-                                    "Preencha todos os campos de pontos."
-                                },
-                            )
-                        }
-                    },
-                    modifier =
-                        Modifier
-                            .fillMaxWidth(0.72f)
-                            .height(46.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF252525),
-                        ),
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Salvar",
+                        "Cargos cadastrados",
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                    )
+                    Text(
+                        "${viewModel.cargos.size} cargos",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            }
-        }
-    }
-}
 
-@Composable
-private fun BarraInferiorPontos(onNavigate: (String) -> Unit) {
-    val itens =
-        listOf(
-            "Início" to "⌂",
-            "Membros" to "♧",
-            "Pontos" to "☆",
-            "Relatórios" to "▥",
-        )
+                Spacer(Modifier.height(8.dp))
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(Color.White)
-                .border(
-                    width = 0.5.dp,
-                    color = Color.LightGray,
-                )
-                .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        itens.forEach { (nome, simbolo) ->
-            val selecionado = nome == "Pontos"
+                if (viewModel.erro != null && viewModel.cargos.isEmpty() && !viewModel.carregando) {
+                    Text(
+                        viewModel.erro.orEmpty(),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Button(onClick = { viewModel.carregar() }) {
+                        Text("Tentar novamente")
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(viewModel.cargos, key = { it.id }) { cargo ->
+                            val texto = viewModel.valoresEditados[cargo.cargo].orEmpty()
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(containerColor = CardBackground),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Groups,
+                                            contentDescription = null,
+                                            tint = PrimaryDark,
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                cargo.cargo,
+                                                fontWeight = FontWeight.SemiBold,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                            )
+                                            Text(
+                                                "Crédito passivo por semana",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                    OutlinedTextField(
+                                        value = texto,
+                                        onValueChange = { viewModel.alterarValor(cargo.cargo, it) },
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .onFocusChanged { foco ->
+                                                    if (!foco.isFocused && texto.isNotBlank()) {
+                                                        val normalizado = PontosTempo.normalizarEntrada(texto)
+                                                        if (normalizado != null) {
+                                                            viewModel.alterarValor(cargo.cargo, normalizado)
+                                                        }
+                                                    }
+                                                },
+                                        enabled = !viewModel.salvando && !viewModel.creditando,
+                                        singleLine = true,
+                                        label = { Text("Duração semanal (H.MM)") },
+                                        placeholder = { Text("Ex.: 1.30") },
+                                        supportingText = { Text("1.30 representa 1 hora e 30 minutos") },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                        shape = RoundedCornerShape(10.dp),
+                                    )
+                                }
+                            }
+                        }
 
-            Column(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .padding(vertical = 2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = simbolo,
-                    fontSize = 22.sp,
-                    color =
-                        if (selecionado) {
-                            Color.Black
-                        } else {
-                            Color.Gray
-                        },
-                )
+                        item {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "Os pontos passivos são gerados pela ocupação do cargo, não por tarefas ou entregas.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(12.dp))
+                        }
+                    }
 
-                Text(
-                    text = nome,
-                    fontSize = 10.sp,
-                    fontWeight =
-                        if (selecionado) {
-                            FontWeight.Bold
-                        } else {
-                            FontWeight.Normal
-                        },
-                    color =
-                        if (selecionado) {
-                            Color.Black
-                        } else {
-                            Color.DarkGray
-                        },
-                    textAlign = TextAlign.Center,
-                )
+                    Button(
+                        onClick = { viewModel.salvar() },
+                        enabled = !carregando && viewModel.cargos.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
+                    ) {
+                        Icon(Icons.Default.Save, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Salvar configurações")
+                    }
+
+                    Button(
+                        onClick = { viewModel.creditarSemana() },
+                        enabled = !carregando && viewModel.cargos.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 14.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            ),
+                    ) {
+                        Icon(Icons.Default.Sync, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Gerar pontos passivos desta semana")
+                    }
+                }
             }
         }
     }

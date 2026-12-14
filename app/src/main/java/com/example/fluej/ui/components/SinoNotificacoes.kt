@@ -61,7 +61,14 @@ fun SinoNotificacoes(viewModel: NotificacoesViewModel = viewModel()) {
 
                 when {
                     viewModel.carregando && viewModel.itens.isEmpty() ->
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            CircularProgressIndicator()
+                            Text("Carregando notificações…", fontSize = 12.sp, color = TextSecondary)
+                        }
 
                     viewModel.erro != null && viewModel.itens.isEmpty() -> {
                         Text(viewModel.erro.orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)

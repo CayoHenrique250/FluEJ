@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.example.fluej.R
 import com.example.fluej.data.AuthRepository
 import com.example.fluej.data.ResultadoLogin
+import com.example.fluej.ui.components.TelaComCarregamento
 import com.example.fluej.ui.theme.FluEJTheme
 import kotlinx.coroutines.launch
 
@@ -58,127 +59,138 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+    TelaComCarregamento(
+        carregando = isLoading,
+        mensagens =
+            listOf(
+                "Conferindo suas credenciais…",
+                "Validando seu perfil de acesso…",
+                "Preparando o FluEJ…",
+            ),
+        modifier = Modifier.fillMaxSize(),
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.logo_fluej),
-            contentDescription = "Logo FluEJ",
-            modifier = Modifier.fillMaxWidth(0.7f),
-            contentScale = ContentScale.FillWidth,
-        )
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.logo_fluej),
+                contentDescription = "Logo FluEJ",
+                modifier = Modifier.fillMaxWidth(0.7f),
+                contentScale = ContentScale.FillWidth,
+            )
 
-        Spacer(
-            modifier = Modifier.height(64.dp),
-        )
+            Spacer(
+                modifier = Modifier.height(64.dp),
+            )
 
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = email,
-            onValueChange = {
-                email = it
-                isEmailError = false
-            },
-            shape = MaterialTheme.shapes.medium,
-            singleLine = true,
-            label = { Text("E-mail") },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Filled.Email,
-                    contentDescription = null,
-                )
-            },
-            keyboardOptions =
-                KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next,
-                ),
-            supportingText = {
-                if (isEmailError) Text(text = "O email não pode ser vazio!")
-            },
-            isError = isEmailError,
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = password,
-            onValueChange = {
-                password = it
-            },
-            shape = MaterialTheme.shapes.medium,
-            singleLine = true,
-            label = { Text("Senha") },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Filled.Lock,
-                    contentDescription = null,
-                )
-            },
-            trailingIcon = {
-                IconButton(
-                    onClick = { isPasswordVisible = !isPasswordVisible },
-                ) {
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = email,
+                onValueChange = {
+                    email = it
+                    isEmailError = false
+                },
+                shape = MaterialTheme.shapes.medium,
+                singleLine = true,
+                label = { Text("E-mail") },
+                leadingIcon = {
                     Icon(
-                        imageVector =
-                            if (isPasswordVisible) {
-                                Icons.Outlined.Visibility
-                            } else {
-                                Icons.Outlined.VisibilityOff
-                            },
+                        imageVector = Icons.Filled.Email,
                         contentDescription = null,
                     )
-                }
-            },
-            visualTransformation =
-                if (isPasswordVisible) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
                 },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-        )
+                keyboardOptions =
+                    KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next,
+                    ),
+                supportingText = {
+                    if (isEmailError) Text(text = "O email não pode ser vazio!")
+                },
+                isError = isEmailError,
+            )
 
-        Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        Button(
-            onClick = {
-                if (email.isBlank()) {
-                    isEmailError = true
-                } else {
-                    isLoading = true
-                    scope.launch {
-                        val resultado = AuthRepository.entrar(email.trim(), password)
-                        isLoading = false
-                        when (resultado) {
-                            is ResultadoLogin.Sucesso -> {
-                                Toast.makeText(context, "Login realizado com sucesso", Toast.LENGTH_LONG).show()
-                                onLoginSuccess()
-                            }
-                            is ResultadoLogin.Erro -> {
-                                Toast.makeText(context, resultado.mensagem, Toast.LENGTH_LONG).show()
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = password,
+                onValueChange = {
+                    password = it
+                },
+                shape = MaterialTheme.shapes.medium,
+                singleLine = true,
+                label = { Text("Senha") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Lock,
+                        contentDescription = null,
+                    )
+                },
+                trailingIcon = {
+                    IconButton(
+                        onClick = { isPasswordVisible = !isPasswordVisible },
+                    ) {
+                        Icon(
+                            imageVector =
+                                if (isPasswordVisible) {
+                                    Icons.Outlined.Visibility
+                                } else {
+                                    Icons.Outlined.VisibilityOff
+                                },
+                            contentDescription = null,
+                        )
+                    }
+                },
+                visualTransformation =
+                    if (isPasswordVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Button(
+                onClick = {
+                    if (email.isBlank()) {
+                        isEmailError = true
+                    } else {
+                        isLoading = true
+                        scope.launch {
+                            val resultado = AuthRepository.entrar(email.trim(), password)
+                            isLoading = false
+                            when (resultado) {
+                                is ResultadoLogin.Sucesso -> {
+                                    Toast.makeText(context, "Login realizado com sucesso", Toast.LENGTH_LONG).show()
+                                    onLoginSuccess()
+                                }
+                                is ResultadoLogin.Erro -> {
+                                    Toast.makeText(context, resultado.mensagem, Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     }
-                }
-            },
-            enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth(0.75f),
-            shape = MaterialTheme.shapes.medium,
-        ) {
-            Text("Entrar", modifier = Modifier.padding(vertical = 8.dp))
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-        TextButton(onClick = { }) {
-            Text("Esqueceu sua senha?")
+                },
+                enabled = !isLoading,
+                modifier = Modifier.fillMaxWidth(0.75f),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Text("Entrar", modifier = Modifier.padding(vertical = 8.dp))
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(onClick = { }) {
+                Text("Esqueceu sua senha?")
+            }
         }
     }
 }

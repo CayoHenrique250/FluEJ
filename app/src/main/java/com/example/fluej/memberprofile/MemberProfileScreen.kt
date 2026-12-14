@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.fluej.data.PontosTempo
+import com.example.fluej.data.formatarHoras
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.TelaComCarregamento
 import kotlinx.coroutines.launch
@@ -538,20 +540,26 @@ private fun Cartao(
 
 @Composable
 private fun AbaPontuacao(perf: MemberPerformanceResponse?) {
-    val total = perf?.totalPontos ?: 0
-    val ativos = perf?.pontosPorMes?.lastOrNull()?.pontos ?: 0
-    val passivos = (total - ativos).coerceAtLeast(0)
-    val horas = String.format(Locale("pt", "BR"), "%.0fh", perf?.totalHoras ?: 0.0)
+    val ativos = perf?.pontosAtivos ?: 0f
+    val passivos = perf?.pontosPassivos ?: 0f
+    val total = perf?.totalPontos ?: PontosTempo.somar(listOf(ativos, passivos))
+    val horas = formatarHoras(perf?.totalHoras ?: PontosTempo.horasDecimais(total))
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("PONTUAÇÃO", fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Cartao("$ativos", "Pontos ativos", Modifier.weight(1f))
-            Cartao("$passivos", "Pontos passivos", Modifier.weight(1f))
+            Cartao(PontosTempo.formatar(ativos), "Pontos ativos (H.MM)", Modifier.weight(1f))
+            Cartao(PontosTempo.formatar(passivos), "Pontos passivos (H.MM)", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Cartao("$total", "Total de pontos", Modifier.weight(1f))
+            Cartao(PontosTempo.formatar(total), "Total (H.MM)", Modifier.weight(1f))
             Cartao(horas, "Horas acumuladas", Modifier.weight(1f))
         }
+        Text(
+            "Pontos ativos vêm de tarefas e entregas. Pontos passivos vêm da ocupação de cargos.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -677,8 +685,12 @@ private fun AbaHistorico(perf: MemberPerformanceResponse?) {
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
                         Column(Modifier.padding(12.dp)) {
-                            Text("+ ${m.pontos} pts", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                            Text("${m.horas}h · ${m.mes}", fontSize = 12.sp)
+                            Text(
+                                "Ativos ${PontosTempo.formatar(m.pontosAtivos)} · Passivos ${PontosTempo.formatar(m.pontosPassivos)}",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                            )
+                            Text("Total ${PontosTempo.formatar(m.pontos)} H.MM · ${m.mes}", fontSize = 12.sp)
                         }
                     }
                 }

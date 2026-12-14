@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fluej.data.PontosTempo
 import com.example.fluej.data.formatarHoras
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
@@ -63,7 +64,7 @@ fun DashboardRHScreen(
     val formatoInteiro = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"))
     val ranking = viewModel.ranking
     val visiveis = if (rankingExpandido) ranking else ranking.take(RANKING_RESUMIDO)
-    val maxPontos = ranking.maxOfOrNull { it.pontos } ?: 0
+    val maxPontos = ranking.maxOfOrNull { PontosTempo.paraMinutos(it.pontos) } ?: 0L
 
     Scaffold(
         containerColor = SurfaceLight,
@@ -129,13 +130,25 @@ fun DashboardRHScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatCard(
-                        valor = formatoInteiro.format(viewModel.totalPontos),
-                        rotulo = "Total de pontos",
+                        valor = PontosTempo.formatar(viewModel.totalPontosAtivos),
+                        rotulo = "Pontos ativos (H.MM)",
+                        modifier = Modifier.weight(1f),
+                    )
+                    StatCard(
+                        valor = PontosTempo.formatar(viewModel.totalPontosPassivos),
+                        rotulo = "Pontos passivos (H.MM)",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatCard(
+                        valor = PontosTempo.formatar(viewModel.totalPontos),
+                        rotulo = "Total (H.MM)",
                         modifier = Modifier.weight(1f),
                     )
                     StatCard(
                         valor = formatarHoras(viewModel.totalHoras),
-                        rotulo = "Total de horas",
+                        rotulo = "Horas acumuladas",
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -154,13 +167,15 @@ fun DashboardRHScreen(
                         visiveis.forEach { item ->
                             val fracao =
                                 if (maxPontos > 0) {
-                                    (item.pontos.toFloat() / maxPontos).coerceIn(0.12f, 1f)
+                                    (PontosTempo.paraMinutos(item.pontos).toFloat() / maxPontos.toFloat()).coerceIn(0.12f, 1f)
                                 } else {
                                     0.12f
                                 }
                             RankingRow(
                                 nome = item.nome,
-                                pontosTexto = "${formatoInteiro.format(item.pontos)} pts",
+                                pontosTexto = "A ${PontosTempo.formatar(
+                                    item.pontosAtivos,
+                                )} · P ${PontosTempo.formatar(item.pontosPassivos)} · Total ${PontosTempo.formatar(item.pontos)}",
                                 fracao = fracao,
                             )
                         }

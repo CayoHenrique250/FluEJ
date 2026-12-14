@@ -2,11 +2,10 @@ package com.example.fluej.ui.viewmodels
 
 import android.app.Application
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fluej.data.AppDatabase
+import com.example.fluej.data.PontosTempo
 import com.example.fluej.data.api.ApiRepository
 import com.example.fluej.data.repository.DashboardRepository
 import kotlinx.coroutines.CancellationException
@@ -16,34 +15,38 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DashboardPresidenteViewModel(application: Application) : AndroidViewModel(application) {
+    private val database = AppDatabase.getDatabase(application)
     private val repository =
         DashboardRepository(
-            desempenhoDao = AppDatabase.getDatabase(application).desempenhoDao(),
-            apiRepository = ApiRepository(AppDatabase.getDatabase(application).apiCacheDao()),
+            desempenhoDao = database.desempenhoDao(),
+            apiRepository = ApiRepository(database.apiCacheDao()),
         )
+
     private val _uiState = MutableStateFlow(DashboardPresidenteUiState())
     val uiState = _uiState.asStateFlow()
 
     fun atualizar() {
         viewModelScope.launch {
-            _uiState.update { estado -> estado.copy(carregando = true) }
+            _uiState.update { it.copy(carregando = true, erro = null) }
             try {
                 val registros = repository.desempenhoMensal()
+                val resultado = repository.ranking()
+                val itens = resultado.dados.itens
+
+                val ativos = PontosTempo.somar(itens.map { it.pontosAtivos })
+                val passivos = PontosTempo.somar(itens.map { it.pontosPassivos })
+                val total = PontosTempo.somar(listOf(ativos, passivos))
+
                 _uiState.update { estado ->
                     estado.copy(
                         desempenho = registros,
                         totalProjetos = registros.lastOrNull()?.projetosAtivos ?: 0,
-                    )
-                }
-
-                val resultado = repository.ranking()
-                val itens = resultado.dados.itens
-                _uiState.update { estado ->
-                    estado.copy(
                         ranking = itens,
                         totalMembros = itens.size,
-                        totalPontos = itens.sumOf { it.pontos },
-                        totalHoras = itens.sumOf { it.horas },
+                        totalPontosAtivos = ativos,
+                        totalPontosPassivos = passivos,
+                        totalPontos = total,
+                        totalHoras = PontosTempo.horasDecimais(total),
                         usandoCache = resultado.deCache,
                         erro = null,
                     )
@@ -52,11 +55,9 @@ class DashboardPresidenteViewModel(application: Application) : AndroidViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e("ApiErro", "Dashboard presidente: ${e.message}", e)
-                _uiState.update { estado ->
-                    estado.copy(erro = "Não foi possível carregar o ranking.")
-                }
+                _uiState.update { it.copy(erro = "Não foi possível carregar o ranking.") }
             } finally {
-                _uiState.update { estado -> estado.copy(carregando = false) }
+                _uiState.update { it.copy(carregando = false) }
             }
         }
     }

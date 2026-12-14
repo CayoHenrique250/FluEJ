@@ -63,6 +63,10 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
         private set
     var carregando by mutableStateOf(false)
         private set
+    var recalculando by mutableStateOf(false)
+        private set
+    var exportando by mutableStateOf(false)
+        private set
     var mensagem by mutableStateOf<String?>(null)
         private set
 
@@ -117,7 +121,15 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
 
     private fun recalcularAsync() {
         jobRecalculo?.cancel()
-        jobRecalculo = viewModelScope.launch { recalcular() }
+        jobRecalculo =
+            viewModelScope.launch {
+                recalculando = true
+                try {
+                    recalcular()
+                } finally {
+                    recalculando = false
+                }
+            }
     }
 
     fun selecionarPeriodo(novo: Periodo) {
@@ -156,7 +168,9 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
 
     fun exportar(uri: Uri) {
         val rel = relatorio ?: return
+        if (exportando) return
         viewModelScope.launch {
+            exportando = true
             try {
                 withContext(Dispatchers.IO) {
                     getApplication<Application>().contentResolver.openOutputStream(uri)
@@ -169,6 +183,8 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
             } catch (e: Exception) {
                 Log.e("Relatorio", "Falha ao exportar: ${e.message}", e)
                 mensagem = "Erro ao salvar o relatório: ${e.message}"
+            } finally {
+                exportando = false
             }
         }
     }

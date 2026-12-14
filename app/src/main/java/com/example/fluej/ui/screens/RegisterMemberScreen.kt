@@ -80,7 +80,7 @@ fun RegisterMemberScreen(
         },
     ) { paddingValues ->
         TelaComCarregamento(
-            carregando = viewModel.salvando,
+            carregando = viewModel.carregandoInicial || viewModel.salvando,
             mensagens = MensagensCarregamento.cadastroMembro,
             modifier = Modifier.fillMaxSize().padding(paddingValues),
         ) {

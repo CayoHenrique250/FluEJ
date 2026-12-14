@@ -22,7 +22,6 @@ class RegisterMemberViewModel(application: Application) : AndroidViewModel(appli
     private val repository = MemberRepository(dao)
     private val privateDataRepository = MemberPrivateDataRepository()
 
-    // Mantém o mesmo UUID se os dados privados falharem e o usuário tentar novamente.
     private var membroPendente: Member? = null
     private var membroPaiSalvoNoServidor = false
 
@@ -44,12 +43,26 @@ class RegisterMemberViewModel(application: Application) : AndroidViewModel(appli
 
     var erro by mutableStateOf<String?>(null)
         private set
+    var carregandoInicial by mutableStateOf(false)
+        private set
     var salvando by mutableStateOf(false)
         private set
 
     init {
-        viewModelScope.launch(Dispatchers.IO) {
-            repository.sincronizarPendentes()
+
+        viewModelScope.launch {
+            carregandoInicial = true
+            try {
+                withContext(Dispatchers.IO) {
+                    repository.sincronizarPendentes()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                erro = e.message ?: "Não foi possível sincronizar os cadastros pendentes."
+            } finally {
+                carregandoInicial = false
+            }
         }
     }
 
@@ -92,9 +105,6 @@ class RegisterMemberViewModel(application: Application) : AndroidViewModel(appli
                         setor = setor.trim(),
                     ).also { membroPendente = it }
 
-                // PASSO 1: garantir que public.members recebeu o registro pai.
-                // Se o upsert falhar, a exceção interrompe o fluxo e não há POST
-                // para member_private_data; portanto, não ocorre violação da FK.
                 if (!membroPaiSalvoNoServidor) {
                     withContext(Dispatchers.IO) {
                         repository.adicionarMembro(membro)
@@ -102,7 +112,6 @@ class RegisterMemberViewModel(application: Application) : AndroidViewModel(appli
                     membroPaiSalvoNoServidor = true
                 }
 
-                // PASSO 2: só agora salvar a tabela privada.
                 val dadosPrivados =
                     MemberPrivateDataPayload(
                         memberId = membro.id,

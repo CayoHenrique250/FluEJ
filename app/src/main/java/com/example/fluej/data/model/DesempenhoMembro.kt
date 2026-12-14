@@ -1,4 +1,4 @@
-﻿package com.example.fluej.data.model
+package com.example.fluej.data.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -6,7 +6,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class DesempenhoMembro(
     val membro: MembroResumo,
-    @SerialName("total_pontos") val totalPontos: Int = 0,
+    @SerialName("total_pontos") val totalPontos: Float = 0f,
+    @SerialName("pontos_ativos") val pontosAtivos: Float = 0f,
+    @SerialName("pontos_passivos") val pontosPassivos: Float = 0f,
     @SerialName("total_horas") val totalHoras: Double = 0.0,
     @SerialName("pontos_por_mes") val pontosPorMes: List<PontosPorMes> = emptyList(),
     val projetos: List<ProjetoDesempenho> = emptyList(),
@@ -23,7 +25,9 @@ data class MembroResumo(
 @Serializable
 data class PontosPorMes(
     val mes: String,
-    val pontos: Int = 0,
+    val pontos: Float = 0f,
+    @SerialName("pontos_ativos") val pontosAtivos: Float = 0f,
+    @SerialName("pontos_passivos") val pontosPassivos: Float = 0f,
     val horas: Double = 0.0,
 )
 

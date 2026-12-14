@@ -34,6 +34,7 @@ class MembrosViewModel(application: Application) : AndroidViewModel(application)
         private set
 
     fun atualizar() {
+        if (carregando) return
         viewModelScope.launch {
             carregando = true
             try {
@@ -53,10 +54,8 @@ class MembrosViewModel(application: Application) : AndroidViewModel(application)
         val todos = memberRepository.getMembrosLocais()
         val visiveis = if (escopoPorSetor) todos.filter { it.setor == setorDoEscopo } else todos
 
-        val pontosPorMembro =
-            activityRepository.getPorPeriodo("0000-01-01", "9999-12-31")
-                .groupBy { it.memberId }
-                .mapValues { (_, lista) -> lista.sumOf { it.pontos } }
+        val pontuacoesPorMembro =
+            activityRepository.totaisPorMembro("0000-01-01", "9999-12-31")
 
         membros =
             visiveis
@@ -65,9 +64,11 @@ class MembrosViewModel(application: Application) : AndroidViewModel(application)
                         id = it.id,
                         nome = it.nome,
                         cargo = "${it.cargo} · ${it.setor}",
-                        pontos = pontosPorMembro[it.id] ?: 0,
+                        pontos = pontuacoesPorMembro[it.id]?.total ?: 0f,
                         ativo = it.ativo,
                         setor = it.setor,
+                        pontosAtivos = pontuacoesPorMembro[it.id]?.pontosAtivos ?: 0f,
+                        pontosPassivos = pontuacoesPorMembro[it.id]?.pontosPassivos ?: 0f,
                     )
                 }
                 .sortedBy { it.nome.lowercase() }

@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -20,8 +21,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fluej.data.PontosTempo
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
+import com.example.fluej.ui.components.MensagensCarregamento
+import com.example.fluej.ui.components.TelaComCarregamento
 import com.example.fluej.ui.viewmodels.PontosViewModel
 
 private val FundoTela = Color(0xFFF2F2F2)
@@ -49,6 +53,8 @@ fun TelaRegistrarPontosScreen(
     LaunchedEffect(Unit) {
         pontosViewModel.carregarDados()
     }
+
+    val exibindoCarregamento = carregando || pontosViewModel.carregandoProjetos || salvando
 
     Scaffold(
         containerColor = FundoTela,
@@ -85,272 +91,251 @@ fun TelaRegistrarPontosScreen(
             )
         },
     ) { padding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
+        TelaComCarregamento(
+            carregando = exibindoCarregamento,
+            mensagens =
+                when {
+                    pontosViewModel.carregandoProjetos -> MensagensCarregamento.carregandoProjetosDoMembro
+                    salvando -> MensagensCarregamento.registrandoPontos
+                    else -> MensagensCarregamento.registrandoPontos
+                },
+            modifier = Modifier.fillMaxSize().padding(padding),
         ) {
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Text(
-                text = "ADICIONAR PONTOS",
-                modifier = Modifier.fillMaxWidth(),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = PretoFluEJ,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "Membro",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = PretoFluEJ,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            CampoSelecaoPontos(
-                valor = membroSelecionado?.nome.orEmpty(),
-                placeholder = "Selecione o membro",
-                opcoes = membros,
-                textoOpcao = { it.nome },
-                habilitado = !carregando && !salvando,
-                onSelecionar = {
-                    erroLocal = ""
-                    pontosViewModel.selecionarMembro(it)
-                },
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "Projeto",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = PretoFluEJ,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            CampoSelecaoPontos(
-                valor = projetoSelecionado?.nome.orEmpty(),
-                placeholder =
-                    if (membroSelecionado == null) {
-                        "Selecione primeiro um membro"
-                    } else {
-                        "Selecione o projeto"
-                    },
-                opcoes = projetos,
-                textoOpcao = { it.nome },
-                habilitado =
-                    membroSelecionado != null &&
-                        !carregando && !salvando,
-                onSelecionar = {
-                    erroLocal = ""
-                    pontosViewModel.selecionarProjeto(it)
-                },
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "Descrição",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = PretoFluEJ,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            OutlinedTextField(
-                value = descricao,
-                onValueChange = {
-                    descricao = it
-                    erroLocal = ""
-                },
+            Column(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
-                        .height(80.dp),
-                enabled = !salvando,
-                placeholder = {
-                    Text(
-                        text = "Ex: Desenvolvimento de funcionalidade",
-                        fontSize = 11.sp,
-                    )
-                },
-                shape = RoundedCornerShape(4.dp),
-                colors =
-                    OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.Gray,
-                        unfocusedBorderColor = Color.LightGray,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White,
-                    ),
-                textStyle =
-                    androidx.compose.ui.text.TextStyle(
-                        fontSize = 12.sp,
-                    ),
-            )
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp),
+            ) {
+                Spacer(modifier = Modifier.height(18.dp))
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "Pontos",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = PretoFluEJ,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            OutlinedTextField(
-                value = pontos,
-                onValueChange = { novoValor ->
-                    if (novoValor.all { it.isDigit() }) {
-                        pontos = novoValor
-                        erroLocal = ""
-                    }
-                },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                enabled = !salvando,
-                keyboardOptions =
-                    KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                    ),
-                singleLine = true,
-                placeholder = {
-                    Text("Ex: 100", fontSize = 11.sp)
-                },
-                shape = RoundedCornerShape(4.dp),
-                colors =
-                    OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.Gray,
-                        unfocusedBorderColor = Color.LightGray,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White,
-                    ),
-                textStyle =
-                    androidx.compose.ui.text.TextStyle(
-                        fontSize = 12.sp,
-                    ),
-            )
-
-            if (carregando) {
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
+                Text(
+                    text = "ADICIONAR PONTOS",
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                    )
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PretoFluEJ,
+                    textAlign = TextAlign.Center,
+                )
 
-                    Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = "Membro",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PretoFluEJ,
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                CampoSelecaoPontos(
+                    valor = membroSelecionado?.nome.orEmpty(),
+                    placeholder = "Selecione o membro",
+                    opcoes = membros,
+                    textoOpcao = { it.nome },
+                    habilitado = !carregando && !salvando,
+                    onSelecionar = {
+                        erroLocal = ""
+                        pontosViewModel.selecionarMembro(it)
+                    },
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "Projeto",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PretoFluEJ,
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                CampoSelecaoPontos(
+                    valor = projetoSelecionado?.nome.orEmpty(),
+                    placeholder =
+                        if (membroSelecionado == null) {
+                            "Selecione primeiro um membro"
+                        } else {
+                            "Selecione o projeto"
+                        },
+                    opcoes = projetos,
+                    textoOpcao = { it.nome },
+                    habilitado =
+                        membroSelecionado != null &&
+                            !carregando && !salvando,
+                    onSelecionar = {
+                        erroLocal = ""
+                        pontosViewModel.selecionarProjeto(it)
+                    },
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "Descrição",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PretoFluEJ,
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = descricao,
+                    onValueChange = {
+                        descricao = it
+                        erroLocal = ""
+                    },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(80.dp),
+                    enabled = !salvando,
+                    placeholder = {
+                        Text(
+                            text = "Ex: Desenvolvimento de funcionalidade",
+                            fontSize = 11.sp,
+                        )
+                    },
+                    shape = RoundedCornerShape(4.dp),
+                    colors =
+                        OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Gray,
+                            unfocusedBorderColor = Color.LightGray,
+                            focusedContainerColor = Color.White,
+                            unfocusedContainerColor = Color.White,
+                        ),
+                    textStyle =
+                        androidx.compose.ui.text.TextStyle(
+                            fontSize = 12.sp,
+                        ),
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "Duração da atividade (H.MM)",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PretoFluEJ,
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = pontos,
+                    onValueChange = { novoValor ->
+                        if (PontosTempo.entradaPodeSerDigitada(novoValor)) {
+                            pontos = novoValor
+                            erroLocal = ""
+                        }
+                    },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .onFocusChanged { estado ->
+                                if (!estado.isFocused && pontos.isNotBlank()) {
+                                    pontos = PontosTempo.normalizarEntrada(pontos) ?: pontos
+                                }
+                            },
+                    enabled = !salvando,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    placeholder = { Text("Ex: 1.30", fontSize = 11.sp) },
+                    supportingText = {
+                        Text("1.30 = 1 hora e 30 minutos. Minutos de 00 a 59.")
+                    },
+                    shape = RoundedCornerShape(4.dp),
+                    colors =
+                        OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Gray,
+                            unfocusedBorderColor = Color.LightGray,
+                            focusedContainerColor = Color.White,
+                            unfocusedContainerColor = Color.White,
+                        ),
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+                )
+
+                val mensagemErro = erroLocal.ifBlank { erroViewModel }
+
+                if (mensagemErro.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Carregando dados...",
+                        text = mensagemErro,
+                        color = Color.Red,
                         fontSize = 11.sp,
-                        color = Color.DarkGray,
                     )
                 }
-            }
 
-            val mensagemErro = erroLocal.ifBlank { erroViewModel }
+                if (mensagem.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
 
-            if (mensagemErro.isNotBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = mensagem,
+                        color = Color(0xFF267A39),
+                        fontSize = 11.sp,
+                    )
+                }
 
-                Text(
-                    text = mensagemErro,
-                    color = Color.Red,
-                    fontSize = 11.sp,
-                )
-            }
+                Spacer(modifier = Modifier.height(22.dp))
 
-            if (mensagem.isNotBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        erroLocal = ""
 
-                Text(
-                    text = mensagem,
-                    color = Color(0xFF267A39),
-                    fontSize = 11.sp,
-                )
-            }
+                        val quantidade = PontosTempo.parseEntrada(pontos)
 
-            Spacer(modifier = Modifier.height(22.dp))
+                        when {
+                            membroSelecionado == null ->
+                                erroLocal = "Selecione um membro."
 
-            Button(
-                onClick = {
-                    erroLocal = ""
+                            projetoSelecionado == null ->
+                                erroLocal = "Selecione um projeto."
 
-                    val quantidade = pontos.toIntOrNull()
+                            descricao.isBlank() ->
+                                erroLocal = "Informe a descrição."
 
-                    when {
-                        membroSelecionado == null ->
-                            erroLocal = "Selecione um membro."
+                            quantidade == null || runCatching { PontosTempo.paraMinutos(quantidade) }.getOrDefault(0L) <= 0L ->
+                                erroLocal = "Informe uma duração H.MM válida. Os minutos devem ser de 00 a 59."
 
-                        projetoSelecionado == null ->
-                            erroLocal = "Selecione um projeto."
-
-                        descricao.isBlank() ->
-                            erroLocal = "Informe a descrição."
-
-                        quantidade == null || quantidade <= 0 ->
-                            erroLocal = "Informe uma quantidade de pontos válida."
-
-                        else -> {
-                            pontosViewModel.salvarPontos(
-                                descricao = descricao,
-                                quantidade = quantidade,
-                            ) {
-                                descricao = ""
-                                pontos = ""
+                            else -> {
+                                pontosViewModel.salvarPontos(
+                                    descricao = descricao,
+                                    quantidade = quantidade,
+                                ) {
+                                    descricao = ""
+                                    pontos = ""
+                                }
                             }
                         }
-                    }
-                },
-                enabled = !carregando && !salvando,
-                modifier =
-                    Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .width(164.dp)
-                        .height(42.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = PretoFluEJ,
-                        contentColor = Color.White,
-                    ),
-            ) {
-                if (salvando) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        color = Color.White,
-                        strokeWidth = 2.dp,
-                    )
-                } else {
+                    },
+                    enabled = !exibindoCarregamento,
+                    modifier =
+                        Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .width(164.dp)
+                            .height(42.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = PretoFluEJ,
+                            contentColor = Color.White,
+                        ),
+                ) {
                     Text(
                         text = "Salvar",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                     )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
     }
 }

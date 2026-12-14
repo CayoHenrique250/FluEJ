@@ -18,7 +18,7 @@ import com.example.fluej.data.api.ApiCacheDao
         ApiCache::class,
         DesempenhoMensal::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -82,6 +82,80 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
+        private val MIGRATION_9_10 =
+            object : Migration(9, 10) {
+                override fun migrate(database: SupportSQLiteDatabase) {
+                    database.execSQL(
+                        """
+                        CREATE TABLE IF NOT EXISTS `atividades_nova` (
+                            `id` TEXT NOT NULL,
+                            `memberId` TEXT NOT NULL,
+                            `data` TEXT NOT NULL,
+                            `pontos` REAL NOT NULL,
+                            `descricao` TEXT NOT NULL,
+                            `projectId` TEXT,
+                            `tipoPontuacao` TEXT NOT NULL DEFAULT 'ATIVO',
+                            `isSynced` INTEGER NOT NULL,
+                            PRIMARY KEY(`id`)
+                        )
+                        """.trimIndent(),
+                    )
+
+                    database.execSQL(
+                        """
+                        INSERT INTO `atividades_nova`
+                            (`id`, `memberId`, `data`, `pontos`, `descricao`,
+                             `projectId`, `tipoPontuacao`, `isSynced`)
+                        SELECT
+                            `id`,
+                            `memberId`,
+                            `data`,
+                            CAST(`pontos` / 60 AS INTEGER) + ((`pontos` % 60) / 100.0),
+                            `descricao`,
+                            `projectId`,
+                            'ATIVO',
+                            `isSynced`
+                        FROM `atividades`
+                        """.trimIndent(),
+                    )
+
+                    database.execSQL("DROP TABLE `atividades`")
+                    database.execSQL("ALTER TABLE `atividades_nova` RENAME TO `atividades`")
+
+                    database.execSQL(
+                        """
+                        CREATE TABLE IF NOT EXISTS `desempenho_mensal_nova` (
+                            `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                            `mes` TEXT NOT NULL,
+                            `ordem` INTEGER NOT NULL,
+                            `pontos` REAL NOT NULL,
+                            `horas` REAL NOT NULL,
+                            `membrosAtivos` INTEGER NOT NULL,
+                            `projetosAtivos` INTEGER NOT NULL
+                        )
+                        """.trimIndent(),
+                    )
+
+                    database.execSQL(
+                        """
+                        INSERT INTO `desempenho_mensal_nova`
+                            (`id`, `mes`, `ordem`, `pontos`, `horas`,
+                             `membrosAtivos`, `projetosAtivos`)
+                        SELECT
+                            `id`, `mes`, `ordem`,
+                            CAST(`pontos` / 60 AS INTEGER) + ((`pontos` % 60) / 100.0),
+                            `horas`, `membrosAtivos`, `projetosAtivos`
+                        FROM `desempenho_mensal`
+                        """.trimIndent(),
+                    )
+
+                    database.execSQL("DROP TABLE `desempenho_mensal`")
+                    database.execSQL(
+                        "ALTER TABLE `desempenho_mensal_nova` RENAME TO `desempenho_mensal`",
+                    )
+                }
+            }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance =
@@ -94,6 +168,7 @@ abstract class AppDatabase : RoomDatabase() {
                             MIGRATION_6_7,
                             MIGRATION_7_8,
                             MIGRATION_8_9,
+                            MIGRATION_9_10,
                         )
                         .fallbackToDestructiveMigration()
                         .build()

@@ -65,7 +65,6 @@ fun formatarHoras(horas: Double): String {
     val minutosTotais = (horas * 60).toInt()
     val h = minutosTotais / 60
     val m = minutosTotais % 60
-
     return when {
         h > 0 && m > 0 -> "${h}h ${m}m"
         h > 0 -> "${h}h"
@@ -77,10 +76,17 @@ data class LinhaRelatorio(
     val nome: String,
     val cargo: String,
     val setor: String,
-    val pontosPorMes: List<Int>,
-    val totalPontos: Int,
-    val totalHoras: Double,
-)
+    val pontosAtivosPorMes: List<Float>,
+    val pontosPassivosPorMes: List<Float>,
+    val totalPontosAtivos: Float,
+    val totalPontosPassivos: Float,
+) {
+    val totalPontos: Float
+        get() = PontosTempo.somar(listOf(totalPontosAtivos, totalPontosPassivos))
+
+    val totalHoras: Double
+        get() = PontosTempo.horasDecimais(totalPontos)
+}
 
 data class Relatorio(
     val inicio: String,
@@ -88,67 +94,92 @@ data class Relatorio(
     val meses: List<String>,
     val linhas: List<LinhaRelatorio>,
 ) {
-    val totalPontos: Int get() = linhas.sumOf { it.totalPontos }
-    val totalHoras: Double get() = linhas.sumOf { it.totalHoras }
+    val totalPontosAtivos: Float
+        get() = PontosTempo.somar(linhas.map { it.totalPontosAtivos })
+
+    val totalPontosPassivos: Float
+        get() = PontosTempo.somar(linhas.map { it.totalPontosPassivos })
+
+    val totalPontos: Float
+        get() = PontosTempo.somar(listOf(totalPontosAtivos, totalPontosPassivos))
+
+    val totalHoras: Double
+        get() = PontosTempo.horasDecimais(totalPontos)
 
     private val mostrarMeses: Boolean get() = meses.size > 1
 
-    private fun totaisPorMes(): List<Int> = meses.indices.map { i -> linhas.sumOf { it.pontosPorMes[i] } }
+    private fun totaisAtivosPorMes(): List<Float> = meses.indices.map { i -> PontosTempo.somar(linhas.map { it.pontosAtivosPorMes[i] }) }
+
+    private fun totaisPassivosPorMes(): List<Float> =
+        meses.indices.map { i -> PontosTempo.somar(linhas.map { it.pontosPassivosPorMes[i] }) }
 
     val cabecalho: List<String>
         get() =
-            buildList<String> {
+            buildList {
                 add("Nome")
                 add("Cargo")
                 add("Setor")
-                if (mostrarMeses) meses.forEach { add("Pontos $it") }
-                add("Total de pontos")
+                if (mostrarMeses) {
+                    meses.forEach { add("Ativos $it") }
+                    meses.forEach { add("Passivos $it") }
+                }
+                add("Pontos ativos")
+                add("Pontos passivos")
+                add("Total H.MM")
                 add("Total de horas")
             }
 
     fun linhasTexto(): List<List<String>> =
-        linhas.map { l ->
-            buildList<String> {
-                add(l.nome)
-                add(l.cargo)
-                add(l.setor)
-                if (mostrarMeses) l.pontosPorMes.forEach { add(it.toString()) }
-                add(l.totalPontos.toString())
-                add(formatarHoras(l.totalHoras))
+        linhas.map { linha ->
+            buildList {
+                add(linha.nome)
+                add(linha.cargo)
+                add(linha.setor)
+                if (mostrarMeses) {
+                    linha.pontosAtivosPorMes.forEach { add(PontosTempo.formatar(it)) }
+                    linha.pontosPassivosPorMes.forEach { add(PontosTempo.formatar(it)) }
+                }
+                add(PontosTempo.formatar(linha.totalPontosAtivos))
+                add(PontosTempo.formatar(linha.totalPontosPassivos))
+                add(PontosTempo.formatar(linha.totalPontos))
+                add(formatarHoras(linha.totalHoras))
             }
         }
 
     fun totalTexto(): List<String> =
-        buildList<String> {
+        buildList {
             add("Total")
             add("")
             add("")
-            if (mostrarMeses) totaisPorMes().forEach { add(it.toString()) }
-            add(totalPontos.toString())
+            if (mostrarMeses) {
+                totaisAtivosPorMes().forEach { add(PontosTempo.formatar(it)) }
+                totaisPassivosPorMes().forEach { add(PontosTempo.formatar(it)) }
+            }
+            add(PontosTempo.formatar(totalPontosAtivos))
+            add(PontosTempo.formatar(totalPontosPassivos))
+            add(PontosTempo.formatar(totalPontos))
             add(formatarHoras(totalHoras))
         }
 
     fun tabelaExcel(): List<List<Any>> {
         val corpo =
-            linhas.map { l ->
+            linhas.map { linha ->
                 buildList<Any> {
-                    add(l.nome)
-                    add(l.cargo)
-                    add(l.setor)
-                    if (mostrarMeses) addAll(l.pontosPorMes)
-                    add(l.totalPontos)
-                    add(l.totalHoras)
+                    add(linha.nome)
+                    add(linha.cargo)
+                    add(linha.setor)
+                    if (mostrarMeses) {
+                        addAll(linha.pontosAtivosPorMes.map(PontosTempo::formatar))
+                        addAll(linha.pontosPassivosPorMes.map(PontosTempo::formatar))
+                    }
+                    add(PontosTempo.formatar(linha.totalPontosAtivos))
+                    add(PontosTempo.formatar(linha.totalPontosPassivos))
+                    add(PontosTempo.formatar(linha.totalPontos))
+                    add(linha.totalHoras)
                 }
             }
-        val total =
-            buildList<Any> {
-                add("Total")
-                add("")
-                add("")
-                if (mostrarMeses) addAll(totaisPorMes())
-                add(totalPontos)
-                add(totalHoras)
-            }
+
+        val total = totalTexto().map { it as Any }
         return listOf<List<Any>>(cabecalho) + corpo + listOf(total)
     }
 }
@@ -189,20 +220,28 @@ object RelatorioBuilder {
         val porMembro = atividades.groupBy { it.memberId }
 
         val linhas =
-            membros.sortedBy { it.nome.lowercase() }.map { m ->
-                val atv = porMembro[m.id].orEmpty()
+            membros.sortedBy { it.nome.lowercase() }.map { membro ->
+                val registros = porMembro[membro.id].orEmpty()
+                val ativos = registros.filter { it.tipoPontuacao == Activity.TIPO_ATIVO }
+                val passivos = registros.filter { it.tipoPontuacao == Activity.TIPO_PASSIVO }
+
                 LinhaRelatorio(
-                    nome = m.nome,
-                    cargo = m.cargo,
-                    setor = m.setor,
-                    pontosPorMes =
+                    nome = membro.nome,
+                    cargo = membro.cargo,
+                    setor = membro.setor,
+                    pontosAtivosPorMes =
                         chaves.map { chave ->
-                            atv.filter { it.data.startsWith(chave) }.sumOf { it.pontos }
+                            PontosTempo.somar(ativos.filter { it.data.startsWith(chave) }.map { it.pontos })
                         },
-                    totalPontos = atv.sumOf { it.pontos },
-                    totalHoras = atv.sumOf { it.horas },
+                    pontosPassivosPorMes =
+                        chaves.map { chave ->
+                            PontosTempo.somar(passivos.filter { it.data.startsWith(chave) }.map { it.pontos })
+                        },
+                    totalPontosAtivos = PontosTempo.somar(ativos.map { it.pontos }),
+                    totalPontosPassivos = PontosTempo.somar(passivos.map { it.pontos }),
                 )
             }
+
         return Relatorio(inicio, fim, chaves.map(::rotulo), linhas)
     }
 }

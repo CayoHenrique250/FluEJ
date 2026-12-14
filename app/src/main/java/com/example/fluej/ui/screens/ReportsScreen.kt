@@ -25,11 +25,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fluej.data.Options
 import com.example.fluej.data.Periodo
+import com.example.fluej.data.PontosTempo
 import com.example.fluej.data.ReportDates
 import com.example.fluej.data.XlsxWriter
 import com.example.fluej.data.formatarHoras
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
+import com.example.fluej.ui.components.MensagensCarregamento
+import com.example.fluej.ui.components.TelaComCarregamento
 import com.example.fluej.ui.theme.*
 import com.example.fluej.ui.viewmodels.ReportsViewModel
 import com.example.fluej.ui.viewmodels.activityReportsViewModel
@@ -89,163 +92,184 @@ fun ReportsScreen(
             )
         },
     ) { paddingValues ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(horizontal = 20.dp)
-                    .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        TelaComCarregamento(
+            carregando = viewModel.carregando || viewModel.recalculando || viewModel.exportando,
+            mensagens =
+                if (viewModel.exportando) {
+                    MensagensCarregamento.exportandoRelatorio
+                } else {
+                    MensagensCarregamento.carregandoRelatorios
+                },
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
         ) {
-            if (viewModel.carregando) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-
-            Text("Período", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp)
+                        .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Periodo.values().forEach { period ->
-                    val isSelected = viewModel.periodo == period
+                Text("Período", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Periodo.values().forEach { period ->
+                        val isSelected = viewModel.periodo == period
+                        Box(
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (isSelected) PrimaryDark else UnselectedChipBg)
+                                    .border(1.dp, if (isSelected) PrimaryDark else GrayBorder, RoundedCornerShape(12.dp))
+                                    .clickable { viewModel.selecionarPeriodo(period) }
+                                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                        ) {
+                            Text(
+                                text = period.rotulo,
+                                color = if (isSelected) Color.White else TextPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            )
+                        }
+                    }
+                }
+
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = "${ReportDates.br(viewModel.inicio)} - ${ReportDates.br(viewModel.fim)}",
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        trailingIcon = {
+                            IconButton(onClick = { mostrarCalendario = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.DateRange,
+                                    contentDescription = "Calendário",
+                                    tint = TextSecondary,
+                                )
+                            }
+                        },
+                        colors =
+                            OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = CardBackground,
+                                unfocusedContainerColor = CardBackground,
+                                focusedBorderColor = GrayBorder,
+                                unfocusedBorderColor = GrayBorder,
+                            ),
+                    )
                     Box(
                         modifier =
                             Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (isSelected) PrimaryDark else UnselectedChipBg)
-                                .border(1.dp, if (isSelected) PrimaryDark else GrayBorder, RoundedCornerShape(12.dp))
-                                .clickable { viewModel.selecionarPeriodo(period) }
-                                .padding(horizontal = 20.dp, vertical = 10.dp),
-                    ) {
-                        Text(
-                            text = period.rotulo,
-                            color = if (isSelected) Color.White else TextPrimary,
-                            fontSize = 14.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        )
-                    }
+                                .matchParentSize()
+                                .clickable { mostrarCalendario = true },
+                    )
                 }
-            }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    value = "${ReportDates.br(viewModel.inicio)} - ${ReportDates.br(viewModel.fim)}",
-                    onValueChange = {},
-                    readOnly = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    trailingIcon = {
-                        IconButton(onClick = { mostrarCalendario = true }) {
-                            Icon(
-                                imageVector = Icons.Default.DateRange,
-                                contentDescription = "Calendário",
-                                tint = TextSecondary,
-                            )
-                        }
+                Text("Filtros", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+
+                DropdownSelectField(
+                    label = "Cargo",
+                    selectedValue = viewModel.cargo ?: TODOS_CARGOS,
+                    options = listOf(TODOS_CARGOS) + Options.cargos,
+                    placeholder = TODOS_CARGOS,
+                    onOptionSelected = { escolha ->
+                        viewModel.selecionarCargo(if (escolha == TODOS_CARGOS) null else escolha)
                     },
-                    colors =
-                        OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = CardBackground,
-                            unfocusedContainerColor = CardBackground,
-                            focusedBorderColor = GrayBorder,
-                            unfocusedBorderColor = GrayBorder,
-                        ),
                 )
-                Box(
+
+                DropdownSelectField(
+                    label = "Membro",
+                    selectedValue =
+                        membrosFiltrados.firstOrNull { it.id == viewModel.membroId }?.nome
+                            ?: TODOS_MEMBROS,
+                    options = listOf(TODOS_MEMBROS) + membrosFiltrados.map { it.nome },
+                    placeholder = TODOS_MEMBROS,
+                    onOptionSelected = { escolha ->
+                        val membro = membrosFiltrados.firstOrNull { it.nome == escolha }
+                        viewModel.selecionarMembro(if (escolha == TODOS_MEMBROS) null else membro?.id)
+                    },
+                )
+
+                if (relatorio != null && relatorio.linhas.isEmpty()) {
+                    Text(
+                        "Nenhum membro encontrado para esses filtros.",
+                        fontSize = 12.sp,
+                        color = TextSecondary,
+                    )
+                }
+
+                Button(
+                    onClick = onGenerateReport,
+                    enabled = temDados,
                     modifier =
                         Modifier
-                            .matchParentSize()
-                            .clickable { mostrarCalendario = true },
-                )
+                            .fillMaxWidth()
+                            .height(50.dp),
+                    shape = RoundedCornerShape(25.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
+                ) {
+                    Text("Gerar relatório", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
+
+                Text("Resumo do período", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ResumoCard(
+                        valor = PontosTempo.formatar(relatorio?.totalPontosAtivos ?: 0f),
+                        rotulo = "Pontos ativos (H.MM)",
+                        modifier = Modifier.weight(1f),
+                    )
+                    ResumoCard(
+                        valor = PontosTempo.formatar(relatorio?.totalPontosPassivos ?: 0f),
+                        rotulo = "Pontos passivos (H.MM)",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ResumoCard(
+                        valor = PontosTempo.formatar(relatorio?.totalPontos ?: 0f),
+                        rotulo = "Total (H.MM)",
+                        modifier = Modifier.weight(1f),
+                    )
+                    ResumoCard(
+                        valor = formatarHoras(relatorio?.totalHoras ?: 0.0),
+                        rotulo = "Horas acumuladas",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                Button(
+                    onClick = { exportLauncher.launch(viewModel.nomeArquivo()) },
+                    enabled = temDados,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                    shape = RoundedCornerShape(25.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Download,
+                        contentDescription = "Exportar",
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Exportar para Excel", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
-
-            Text("Filtros", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
-
-            DropdownSelectField(
-                label = "Cargo",
-                selectedValue = viewModel.cargo ?: TODOS_CARGOS,
-                options = listOf(TODOS_CARGOS) + Options.cargos,
-                placeholder = TODOS_CARGOS,
-                onOptionSelected = { escolha ->
-                    viewModel.selecionarCargo(if (escolha == TODOS_CARGOS) null else escolha)
-                },
-            )
-
-            DropdownSelectField(
-                label = "Membro",
-                selectedValue =
-                    membrosFiltrados.firstOrNull { it.id == viewModel.membroId }?.nome
-                        ?: TODOS_MEMBROS,
-                options = listOf(TODOS_MEMBROS) + membrosFiltrados.map { it.nome },
-                placeholder = TODOS_MEMBROS,
-                onOptionSelected = { escolha ->
-                    val membro = membrosFiltrados.firstOrNull { it.nome == escolha }
-                    viewModel.selecionarMembro(if (escolha == TODOS_MEMBROS) null else membro?.id)
-                },
-            )
-
-            if (relatorio != null && relatorio.linhas.isEmpty()) {
-                Text(
-                    "Nenhum membro encontrado para esses filtros.",
-                    fontSize = 12.sp,
-                    color = TextSecondary,
-                )
-            }
-
-            Button(
-                onClick = onGenerateReport,
-                enabled = temDados,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                shape = RoundedCornerShape(25.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
-            ) {
-                Text("Gerar relatório", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            }
-
-            Text("Resumo do período", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ResumoCard(
-                    valor = formatoInteiro.format(relatorio?.totalPontos ?: 0),
-                    rotulo = "Total de pontos",
-                    modifier = Modifier.weight(1f),
-                )
-                ResumoCard(
-                    valor = formatarHoras(relatorio?.totalHoras ?: 0.0),
-                    rotulo = "Total de horas",
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            Button(
-                onClick = { exportLauncher.launch(viewModel.nomeArquivo()) },
-                enabled = temDados,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                shape = RoundedCornerShape(25.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Download,
-                    contentDescription = "Exportar",
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Exportar para Excel", color = Color.White, fontWeight = FontWeight.Bold)
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 

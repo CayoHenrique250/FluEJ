@@ -77,6 +77,55 @@ object MensagensCarregamento {
             "Consultando os documentos…",
         )
 
+    val carregandoPontosPassivos =
+        listOf(
+            "Carregando as configurações dos cargos…",
+            "Consultando as pontuações semanais…",
+            "Organizando os valores…",
+        )
+
+    val salvandoPontosPassivos =
+        listOf(
+            "Salvando as durações dos cargos…",
+            "Atualizando as configurações…",
+            "Finalizando…",
+        )
+
+    val creditandoPontosPassivos =
+        listOf(
+            "Calculando a pontuação por cargo…",
+            "Verificando os membros ativos…",
+            "Registrando os créditos semanais…",
+        )
+
+    val carregandoProjetosDoMembro =
+        listOf(
+            "Buscando os projetos do membro…",
+            "Verificando os vínculos…",
+            "Organizando as opções disponíveis…",
+        )
+
+    val registrandoPontos =
+        listOf(
+            "Validando a duração informada…",
+            "Registrando a atividade…",
+            "Sincronizando a pontuação…",
+        )
+
+    val carregandoRelatorios =
+        listOf(
+            "Carregando membros e atividades…",
+            "Calculando pontos ativos e passivos…",
+            "Organizando o relatório…",
+        )
+
+    val exportandoRelatorio =
+        listOf(
+            "Preparando a planilha…",
+            "Organizando as colunas…",
+            "Salvando o arquivo…",
+        )
+
     val documentos =
         listOf(
             "Preparando o documento…",

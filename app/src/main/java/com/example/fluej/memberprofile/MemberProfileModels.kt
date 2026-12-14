@@ -85,15 +85,19 @@ data class EmailDraft(
 
 data class MemberPerformanceResponse(
     val membro: MemberSummary? = null,
-    @SerializedName("total_pontos") val totalPontos: Int = 0,
+    @SerializedName("total_pontos") val totalPontos: Float = 0f,
     @SerializedName("total_horas") val totalHoras: Double = 0.0,
+    @SerializedName("pontos_ativos") val pontosAtivos: Float = 0f,
+    @SerializedName("pontos_passivos") val pontosPassivos: Float = 0f,
     @SerializedName("pontos_por_mes") val pontosPorMes: List<MonthlyPoints> = emptyList(),
     val projetos: List<MemberProject> = emptyList(),
 )
 
 data class MonthlyPoints(
     val mes: String,
-    val pontos: Int,
+    val pontos: Float,
+    @SerializedName("pontos_ativos") val pontosAtivos: Float = 0f,
+    @SerializedName("pontos_passivos") val pontosPassivos: Float = 0f,
     val horas: Double,
 )
 

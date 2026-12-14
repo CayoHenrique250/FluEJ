@@ -40,8 +40,10 @@ data class RankingItemDto(
     val nome: String,
     val cargo: String,
     val setor: String,
-    val pontos: Int,
-    val horas: Double,
+    val pontos: Float = 0f,
+    @SerialName("pontos_ativos") val pontosAtivos: Float = 0f,
+    @SerialName("pontos_passivos") val pontosPassivos: Float = 0f,
+    val horas: Double = 0.0,
 )
 
 @Serializable
@@ -57,8 +59,10 @@ data class RankingDto(
 data class PainelSetorDto(
     val setor: String,
     val membros: Int,
-    val pontos: Int,
-    val horas: Double,
+    val pontos: Float = 0f,
+    @SerialName("pontos_ativos") val pontosAtivos: Float = 0f,
+    @SerialName("pontos_passivos") val pontosPassivos: Float = 0f,
+    val horas: Double = 0.0,
 )
 
 @Serializable
@@ -66,7 +70,9 @@ data class PainelDto(
     val setor: String? = null,
     @SerialName("membros_ativos") val membrosAtivos: Int,
     val projetos: Int,
-    @SerialName("pontos_no_mes") val pontosNoMes: Int,
-    @SerialName("horas_no_mes") val horasNoMes: Double,
+    @SerialName("pontos_no_mes") val pontosNoMes: Float = 0f,
+    @SerialName("pontos_ativos_no_mes") val pontosAtivosNoMes: Float = 0f,
+    @SerialName("pontos_passivos_no_mes") val pontosPassivosNoMes: Float = 0f,
+    @SerialName("horas_no_mes") val horasNoMes: Double = 0.0,
     @SerialName("por_setor") val porSetor: List<PainelSetorDto> = emptyList(),
 )

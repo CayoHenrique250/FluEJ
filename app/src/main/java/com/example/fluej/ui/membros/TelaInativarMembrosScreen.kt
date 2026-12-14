@@ -24,7 +24,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -55,6 +54,8 @@ import com.example.fluej.data.Member
 import com.example.fluej.data.MemberRepository
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
+import com.example.fluej.ui.components.MensagensCarregamento
+import com.example.fluej.ui.components.TelaComCarregamento
 import kotlinx.coroutines.launch
 
 @Composable
@@ -98,7 +99,6 @@ fun TelaInativarMembroScreen(
         }
     }
 
-    // Recarrega o status quando voltar do perfil após anexar um encerramento.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer =
@@ -161,89 +161,88 @@ fun TelaInativarMembroScreen(
             )
         },
     ) { padding ->
-        androidx.compose.foundation.lazy.LazyColumn(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        TelaComCarregamento(
+            carregando = carregando || salvando,
+            mensagens = MensagensCarregamento.carregamentoMembros,
+            modifier = Modifier.fillMaxSize().padding(padding),
         ) {
-            item {
-                Text(
-                    "MEMBROS ATIVOS",
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    "Abra o perfil do membro para gerar e anexar o termo de encerramento.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            item {
-                CampoBuscaMembro(buscaAtivos) { buscaAtivos = it }
-            }
-            item {
-                FiltrosSetorMembro(filtroAtivos) { filtroAtivos = it }
-            }
-
-            if (carregando) {
-                item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-            }
-
-            erro?.let { mensagem ->
+            androidx.compose.foundation.lazy.LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 item {
-                    Text(mensagem, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = { carregarMembros() }) {
-                        Text("Tentar novamente")
+                    Text(
+                        "MEMBROS ATIVOS",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        "Abra o perfil do membro para gerar e anexar o termo de encerramento.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                item {
+                    CampoBuscaMembro(buscaAtivos) { buscaAtivos = it }
+                }
+                item {
+                    FiltrosSetorMembro(filtroAtivos) { filtroAtivos = it }
+                }
+
+                erro?.let { mensagem ->
+                    item {
+                        Text(mensagem, color = MaterialTheme.colorScheme.error)
+                        TextButton(onClick = { carregarMembros() }) {
+                            Text("Tentar novamente")
+                        }
                     }
                 }
-            }
 
-            if (!carregando) {
-                if (membrosAtivos.isEmpty()) {
-                    item { Text("Nenhum membro ativo encontrado.") }
+                if (!carregando) {
+                    if (membrosAtivos.isEmpty()) {
+                        item { Text("Nenhum membro ativo encontrado.") }
+                    }
+                    items(membrosAtivos.size) { index ->
+                        val membro = membrosAtivos[index]
+                        CartaoMembroSituacao(
+                            membro = membro,
+                            textoAcao = "Abrir perfil",
+                            onClick = { onOpenMemberProfile(membro.id) },
+                        )
+                    }
                 }
-                items(membrosAtivos.size) { index ->
-                    val membro = membrosAtivos[index]
-                    CartaoMembroSituacao(
-                        membro = membro,
-                        textoAcao = "Abrir perfil",
-                        onClick = { onOpenMemberProfile(membro.id) },
+
+                item {
+                    Spacer(Modifier.size(8.dp))
+                    Text(
+                        "REATIVAR MEMBRO",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
-            }
-
-            item {
-                Spacer(Modifier.size(8.dp))
-                Text(
-                    "REATIVAR MEMBRO",
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            item {
-                CampoBuscaMembro(buscaInativos) { buscaInativos = it }
-            }
-            item {
-                FiltrosSetorMembro(filtroInativos) { filtroInativos = it }
-            }
-
-            if (!carregando) {
-                if (membrosInativos.isEmpty()) {
-                    item { Text("Nenhum membro inativo encontrado.") }
+                item {
+                    CampoBuscaMembro(buscaInativos) { buscaInativos = it }
                 }
-                items(membrosInativos.size) { index ->
-                    val membro = membrosInativos[index]
-                    CartaoMembroSituacao(
-                        membro = membro,
-                        textoAcao = "Ativar",
-                        onClick = { selecionado = membro },
-                    )
+                item {
+                    FiltrosSetorMembro(filtroInativos) { filtroInativos = it }
+                }
+
+                if (!carregando) {
+                    if (membrosInativos.isEmpty()) {
+                        item { Text("Nenhum membro inativo encontrado.") }
+                    }
+                    items(membrosInativos.size) { index ->
+                        val membro = membrosInativos[index]
+                        CartaoMembroSituacao(
+                            membro = membro,
+                            textoAcao = "Ativar",
+                            onClick = { selecionado = membro },
+                        )
+                    }
                 }
             }
         }
