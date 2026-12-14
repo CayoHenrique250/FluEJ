@@ -21,10 +21,11 @@ import kotlinx.coroutines.launch
 
 class DashboardOrientadorViewModel(application: Application) : AndroidViewModel(application) {
     private val database = AppDatabase.getDatabase(application)
+    private val apiRepository = ApiRepository(database.apiCacheDao())
     private val dashboardRepository =
         DashboardRepository(
             desempenhoDao = database.desempenhoDao(),
-            apiRepository = ApiRepository(database.apiCacheDao()),
+            apiRepository = apiRepository,
         )
     private val memberRepository = MemberRepository(database.memberDao())
     private val activityRepository = ActivityRepository(database.activityDao())
@@ -49,18 +50,34 @@ class DashboardOrientadorViewModel(application: Application) : AndroidViewModel(
                 val (inicio, fim) = ReportDates.intervalo(Periodo.MENSAL)
                 val totais = activityRepository.totaisPorMembro(inicio, fim)
 
-                val ranking =
+                val rankingLocal =
                     membros.map { membro ->
                         val pontuacao = totais[membro.id]
                         RankingItem(
                             nome = membro.nome,
                             pontosAtivos = pontuacao?.pontosAtivos ?: 0f,
-                            pontosPassivos = pontuacao?.pontosPassivos ?: 0f,
+                            pontosPassivos = 0f,
                         )
                     }.sortedWith(
                         compareByDescending<RankingItem> { PontosTempo.paraMinutos(it.pontos) }
                             .thenBy { it.nome.lowercase() },
                     )
+
+                val ranking =
+                    try {
+                        apiRepository.ranking("desc").dados.itens.map { item ->
+                            RankingItem(
+                                nome = item.nome,
+                                pontosAtivos = item.pontosAtivos,
+                                pontosPassivos = item.pontosPassivos,
+                            )
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w("ApiErro", "Ranking da API indisponível; usando pontos ativos locais: ${e.message}")
+                        rankingLocal
+                    }
 
                 val ativos = PontosTempo.somar(ranking.map { it.pontosAtivos })
                 val passivos = PontosTempo.somar(ranking.map { it.pontosPassivos })
@@ -70,7 +87,7 @@ class DashboardOrientadorViewModel(application: Application) : AndroidViewModel(
                     estado.copy(
                         desempenho = historico,
                         ranking = ranking,
-                        totalMembros = membros.size,
+                        totalMembros = ranking.size,
                         totalProjetos = projectRepository.getProjetosLocais().size,
                         totalPontosAtivos = ativos,
                         totalPontosPassivos = passivos,

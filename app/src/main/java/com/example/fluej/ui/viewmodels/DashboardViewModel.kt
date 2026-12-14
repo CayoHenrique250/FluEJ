@@ -101,14 +101,15 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 .filter { it.setor == setor && it.ativo }
         val totais = activityRepository.totaisPorMembro(inicio, fim)
 
-        ranking =
+        val rankingLocal =
             membros
                 .map { membro ->
                     val pontos = totais[membro.id]
+
                     RankingItem(
                         nome = membro.nome,
                         pontosAtivos = pontos?.pontosAtivos ?: 0f,
-                        pontosPassivos = pontos?.pontosPassivos ?: 0f,
+                        pontosPassivos = 0f,
                     )
                 }
                 .sortedWith(
@@ -116,7 +117,23 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                         .thenBy { it.nome.lowercase() },
                 )
 
-        totalMembros = membros.size
+        ranking =
+            try {
+                apiRepository.ranking("desc").dados.itens.map { item ->
+                    RankingItem(
+                        nome = item.nome,
+                        pontosAtivos = item.pontosAtivos,
+                        pontosPassivos = item.pontosPassivos,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("ApiErro", "Ranking da API indisponível; usando pontos ativos locais: ${e.message}")
+                rankingLocal
+            }
+
+        totalMembros = ranking.size
         totalPontosAtivos = PontosTempo.somar(ranking.map { it.pontosAtivos })
         totalPontosPassivos = PontosTempo.somar(ranking.map { it.pontosPassivos })
         totalPontos = PontosTempo.somar(listOf(totalPontosAtivos, totalPontosPassivos))

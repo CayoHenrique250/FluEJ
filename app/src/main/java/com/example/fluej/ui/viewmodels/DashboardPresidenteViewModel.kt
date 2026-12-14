@@ -1,3 +1,4 @@
+
 package com.example.fluej.ui.viewmodels
 
 import android.app.Application
@@ -16,6 +17,7 @@ import kotlinx.coroutines.launch
 
 class DashboardPresidenteViewModel(application: Application) : AndroidViewModel(application) {
     private val database = AppDatabase.getDatabase(application)
+
     private val repository =
         DashboardRepository(
             desempenhoDao = database.desempenhoDao(),
@@ -28,8 +30,10 @@ class DashboardPresidenteViewModel(application: Application) : AndroidViewModel(
     fun atualizar() {
         viewModelScope.launch {
             _uiState.update { it.copy(carregando = true, erro = null) }
+
             try {
                 val registros = repository.desempenhoMensal()
+
                 val resultado = repository.ranking()
                 val itens = resultado.dados.itens
 
@@ -55,7 +59,9 @@ class DashboardPresidenteViewModel(application: Application) : AndroidViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e("ApiErro", "Dashboard presidente: ${e.message}", e)
-                _uiState.update { it.copy(erro = "Não foi possível carregar o ranking.") }
+                _uiState.update {
+                    it.copy(erro = "Não foi possível carregar o ranking.")
+                }
             } finally {
                 _uiState.update { it.copy(carregando = false) }
             }

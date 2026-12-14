@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
@@ -20,12 +19,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -34,6 +31,7 @@ import com.example.fluej.data.formatarHoras
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
 import com.example.fluej.ui.components.MensagensCarregamento
+import com.example.fluej.ui.components.RankingHorasItem
 import com.example.fluej.ui.components.SinoNotificacoes
 import com.example.fluej.ui.components.TelaComCarregamento
 import com.example.fluej.ui.theme.*
@@ -64,7 +62,6 @@ fun DashboardRHScreen(
     val formatoInteiro = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"))
     val ranking = viewModel.ranking
     val visiveis = if (rankingExpandido) ranking else ranking.take(RANKING_RESUMIDO)
-    val maxPontos = ranking.maxOfOrNull { PontosTempo.paraMinutos(it.pontos) } ?: 0L
 
     Scaffold(
         containerColor = SurfaceLight,
@@ -154,8 +151,8 @@ fun DashboardRHScreen(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Ranking de pontuação", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
-                    Text("Pontos acumulados no mês atual", fontSize = 11.sp, color = TextSecondary)
+                    Text("Ranking de horas acumuladas", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
+                    Text("Horas acumuladas por membro", fontSize = 11.sp, color = TextSecondary)
 
                     if (ranking.isEmpty()) {
                         Text(
@@ -164,19 +161,14 @@ fun DashboardRHScreen(
                             color = TextSecondary,
                         )
                     } else {
+                        val maximoMinutos =
+                            ranking.maxOfOrNull { PontosTempo.paraMinutos(it.pontos.coerceAtLeast(0f)) } ?: 0L
+
                         visiveis.forEach { item ->
-                            val fracao =
-                                if (maxPontos > 0) {
-                                    (PontosTempo.paraMinutos(item.pontos).toFloat() / maxPontos.toFloat()).coerceIn(0.12f, 1f)
-                                } else {
-                                    0.12f
-                                }
-                            RankingRow(
+                            RankingHorasItem(
                                 nome = item.nome,
-                                pontosTexto = "A ${PontosTempo.formatar(
-                                    item.pontosAtivos,
-                                )} · P ${PontosTempo.formatar(item.pontosPassivos)} · Total ${PontosTempo.formatar(item.pontos)}",
-                                fracao = fracao,
+                                pontosHMM = item.pontos,
+                                maximoMinutos = maximoMinutos,
                             )
                         }
                         if (ranking.size > RANKING_RESUMIDO) {
@@ -282,57 +274,6 @@ private fun StatCard(
     }
 }
 
-@Composable
-private fun RankingRow(
-    nome: String,
-    pontosTexto: String,
-    fracao: Float,
-) {
-    val forma = RoundedCornerShape(16.dp)
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .clip(forma)
-                .background(CardBackground)
-                .border(1.dp, GrayBorder, forma),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth(fracao)
-                    .fillMaxHeight()
-                    .background(GrayHeaderTable),
-        )
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Default.AccountCircle,
-                contentDescription = null,
-                tint = TextPrimary,
-                modifier = Modifier.size(40.dp),
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = nome,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                color = TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(pontosTexto, fontSize = 13.sp, color = TextPrimary)
-            Spacer(modifier = Modifier.width(8.dp))
-        }
-    }
-}
 
 @Composable
 private fun DocumentoPendenteRow(

@@ -102,28 +102,26 @@ fun RegisterMemberScreen(
                 )
 
                 Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .clip(RoundedCornerShape(24.dp))
-                            .border(1.dp, GrayBorder, RoundedCornerShape(24.dp)),
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    listOf("Dados pessoais", "Dados complementares", "Cargo/setor").forEachIndexed { index, title ->
+                    listOf("Dados pessoais", "Cargo e setor").forEachIndexed { index, title ->
                         Box(
                             modifier =
                                 Modifier
                                     .weight(1f)
-                                    .fillMaxHeight()
-                                    .background(if (selectedTab == index) PrimaryDark else Color.Transparent)
+                                    .height(46.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(if (selectedTab == index) PrimaryDark else CardBackground)
+                                    .border(1.dp, GrayBorder, RoundedCornerShape(14.dp))
                                     .clickable { selectedTab = index },
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
                                 text = title,
                                 color = if (selectedTab == index) Color.White else TextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp,
                                 maxLines = 1,
                             )
                         }
@@ -173,17 +171,14 @@ fun RegisterMemberScreen(
                             keyboardType = KeyboardType.Phone,
                             visualTransformation = PhoneVisualTransformation(),
                         )
-                        Button(
-                            onClick = { selectedTab = 1 },
-                            modifier = Modifier.fillMaxWidth().height(50.dp),
-                            shape = RoundedCornerShape(25.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
-                        ) {
-                            Text("Próximo", color = Color.White, fontWeight = FontWeight.Bold)
-                        }
-                    }
 
-                    1 -> {
+                        Text(
+                            text = "DADOS COMPLEMENTARES",
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = TextPrimary,
+                        )
                         CustomTextField(
                             label = "RG *",
                             value = viewModel.rg,
@@ -222,22 +217,24 @@ fun RegisterMemberScreen(
                             selectedDate = viewModel.dataInicioVoluntariado,
                             onDateSelected = { viewModel.dataInicioVoluntariado = it },
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(
-                                onClick = { selectedTab = 0 },
-                                modifier = Modifier.weight(1f).height(50.dp),
-                                shape = RoundedCornerShape(25.dp),
-                            ) { Text("Voltar") }
-                            Button(
-                                onClick = { selectedTab = 2 },
-                                modifier = Modifier.weight(1f).height(50.dp),
-                                shape = RoundedCornerShape(25.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
-                            ) { Text("Próximo", color = Color.White, fontWeight = FontWeight.Bold) }
+                        Button(
+                            onClick = { selectedTab = 1 },
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
+                        ) {
+                            Text("Continuar para cargo e setor", color = Color.White, fontWeight = FontWeight.Bold)
                         }
                     }
 
                     else -> {
+                        Text(
+                            text = "VÍNCULO NA EMPRESA",
+                            modifier = Modifier.fillMaxWidth(),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = TextPrimary,
+                        )
                         DropdownSelectField(
                             label = "Cargo *",
                             selectedValue = viewModel.cargo,
@@ -252,21 +249,24 @@ fun RegisterMemberScreen(
                             placeholder = "Selecione o setor",
                             onOptionSelected = { viewModel.setor = it },
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
                             OutlinedButton(
-                                onClick = { selectedTab = 1 },
+                                onClick = { selectedTab = 0 },
                                 modifier = Modifier.weight(1f).height(50.dp),
-                                shape = RoundedCornerShape(25.dp),
-                            ) { Text("Voltar") }
+                                shape = RoundedCornerShape(14.dp),
+                            ) {
+                                Text("Voltar")
+                            }
                             Button(
                                 onClick = {
-                                    viewModel.saveMember {
-                                        onBack()
-                                    }
+                                    viewModel.saveMember { onBack() }
                                 },
                                 enabled = !viewModel.salvando,
                                 modifier = Modifier.weight(1f).height(50.dp),
-                                shape = RoundedCornerShape(25.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryDark),
                             ) {
                                 Text(

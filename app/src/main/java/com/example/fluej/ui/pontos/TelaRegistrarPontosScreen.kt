@@ -236,7 +236,7 @@ fun TelaRegistrarPontosScreen(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .height(56.dp)
+                            .heightIn(min = 64.dp)
                             .onFocusChanged { estado ->
                                 if (!estado.isFocused && pontos.isNotBlank()) {
                                     pontos = PontosTempo.normalizarEntrada(pontos) ?: pontos
@@ -247,7 +247,10 @@ fun TelaRegistrarPontosScreen(
                     singleLine = true,
                     placeholder = { Text("Ex: 1.30", fontSize = 11.sp) },
                     supportingText = {
-                        Text("1.30 = 1 hora e 30 minutos. Minutos de 00 a 59.")
+                        Text(
+                            "1.30 = 1 hora e 30 minutos. Minutos de 00 a 59.",
+                            fontSize = 11.sp,
+                        )
                     },
                     shape = RoundedCornerShape(4.dp),
                     colors =
@@ -257,7 +260,7 @@ fun TelaRegistrarPontosScreen(
                             focusedContainerColor = Color.White,
                             unfocusedContainerColor = Color.White,
                         ),
-                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp),
                 )
 
                 val mensagemErro = erroLocal.ifBlank { erroViewModel }

@@ -5,11 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +31,7 @@ import com.example.fluej.data.sampleDataDesempenho
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
 import com.example.fluej.ui.components.MensagensCarregamento
+import com.example.fluej.ui.components.RankingHorasItem
 import com.example.fluej.ui.components.SinoNotificacoes
 import com.example.fluej.ui.components.TelaComCarregamento
 import com.example.fluej.ui.theme.*
@@ -203,13 +201,12 @@ private fun DashboardOrientadorConteudo(
                     }
                 }
                 Text(
-                    text = "Ranking de pontuações",
+                    text = "Ranking de horas acumuladas",
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = TextPrimary,
                 )
                 val rankingVisivel = if (rankingExpandido) ranking else ranking.take(RANKING_RESUMIDO)
-                val maxPontosMinutos = ranking.maxOfOrNull { PontosTempo.paraMinutos(it.pontos) } ?: 0L
                 if (ranking.isEmpty()) {
                     Text(
                         text = "Nenhum membro cadastrado ainda.",
@@ -217,12 +214,14 @@ private fun DashboardOrientadorConteudo(
                         color = TextSecondary,
                     )
                 } else {
+                    val maximoMinutos =
+                        ranking.maxOfOrNull { PontosTempo.paraMinutos(it.pontos.coerceAtLeast(0f)) } ?: 0L
+
                     rankingVisivel.forEach { item ->
-                        LinhaRanking(
+                        RankingHorasItem(
                             nome = item.nome,
-                            pontosAtivos = item.pontosAtivos,
-                            pontosPassivos = item.pontosPassivos,
-                            maximoMinutos = maxPontosMinutos,
+                            pontosHMM = item.pontos,
+                            maximoMinutos = maximoMinutos,
                         )
                     }
                     if (ranking.size > RANKING_RESUMIDO) {
@@ -281,7 +280,7 @@ fun CartaoMetrica(
 
 @Composable
 fun GraficoBarras(valores: List<DesempenhoMensal>) {
-    val maximo = (valores.maxOfOrNull { PontosTempo.paraMinutos(it.pontos) } ?: 1L).coerceAtLeast(1L)
+    val maximo = (valores.maxOfOrNull { PontosTempo.paraMinutos(it.pontos.coerceAtLeast(0f)) } ?: 1L).coerceAtLeast(1L)
     Column {
         Row(
             modifier =
@@ -338,75 +337,6 @@ fun GraficoBarras(valores: List<DesempenhoMensal>) {
     }
 }
 
-@Composable
-fun LinhaRanking(
-    nome: String,
-    pontosAtivos: Float,
-    pontosPassivos: Float,
-    maximoMinutos: Long,
-) {
-    val total = PontosTempo.somar(listOf(pontosAtivos, pontosPassivos))
-    val minutosTotal = PontosTempo.paraMinutos(total)
-    val fracao =
-        (minutosTotal.toFloat() / maximoMinutos.coerceAtLeast(1L).toFloat())
-            .coerceIn(0f, 1f)
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(50),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = BorderStroke(1.dp, GrayBorder),
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().height(58.dp)) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth(fracao)
-                        .fillMaxHeight()
-                        .background(GrayBorder, RoundedCornerShape(50)),
-            )
-            Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier.size(32.dp).background(PrimaryDark, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = null,
-                        tint = CardBackground,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.width(10.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = nome,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = TextPrimary,
-                        maxLines = 1,
-                    )
-                    Text(
-                        text = "Ativos ${PontosTempo.formatar(pontosAtivos)} · Passivos ${PontosTempo.formatar(pontosPassivos)}",
-                        fontSize = 10.sp,
-                        color = TextSecondary,
-                        maxLines = 1,
-                    )
-                }
-                Text(
-                    text = "${PontosTempo.formatar(total)} H.MM",
-                    fontSize = 12.sp,
-                    color = TextPrimary,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-            }
-        }
-    }
-}
 
 @Preview(showBackground = true)
 @Composable

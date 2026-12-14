@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -71,7 +70,7 @@ fun TelaPontosScreen(
         }
     }
 
-    val carregando = viewModel.carregando || viewModel.salvando || viewModel.creditando
+    val carregando = viewModel.carregando || viewModel.salvando
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHost) },
@@ -85,10 +84,10 @@ fun TelaPontosScreen(
         TelaComCarregamento(
             carregando = carregando,
             mensagens =
-                when {
-                    viewModel.salvando -> MensagensCarregamento.salvandoPontosPassivos
-                    viewModel.creditando -> MensagensCarregamento.creditandoPontosPassivos
-                    else -> MensagensCarregamento.carregandoPontosPassivos
+                if (viewModel.salvando) {
+                    MensagensCarregamento.salvandoPontosPassivos
+                } else {
+                    MensagensCarregamento.carregandoPontosPassivos
                 },
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
@@ -105,7 +104,7 @@ fun TelaPontosScreen(
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Configure a duração semanal atribuída a cada cargo.",
+                        text = "Defina quantas horas cada cargo acumula por semana de permanência.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -132,7 +131,7 @@ fun TelaPontosScreen(
                         Column {
                             Text("Formato H.MM", fontWeight = FontWeight.SemiBold)
                             Text(
-                                "1.30 = 1 hora e 30 minutos. Os minutos devem ficar entre 00 e 59.",
+                                "Ex.: 1.30 = 1 hora e 30 minutos. O sistema acumula esse valor a cada semana completa desde o início do voluntariado.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -223,7 +222,7 @@ fun TelaPontosScreen(
                                                         }
                                                     }
                                                 },
-                                        enabled = !viewModel.salvando && !viewModel.creditando,
+                                        enabled = !viewModel.salvando,
                                         singleLine = true,
                                         label = { Text("Duração semanal (H.MM)") },
                                         placeholder = { Text("Ex.: 1.30") },
@@ -238,7 +237,7 @@ fun TelaPontosScreen(
                         item {
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "Os pontos passivos são gerados pela ocupação do cargo, não por tarefas ou entregas.",
+                                "Pontos passivos são calculados pela permanência no cargo. A data de início do voluntariado define quando a contagem começa; tarefas e entregas continuam gerando apenas pontos ativos.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -258,21 +257,7 @@ fun TelaPontosScreen(
                         Text("Salvar configurações")
                     }
 
-                    Button(
-                        onClick = { viewModel.creditarSemana() },
-                        enabled = !carregando && viewModel.cargos.isNotEmpty(),
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 14.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            ),
-                    ) {
-                        Icon(Icons.Default.Sync, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Gerar pontos passivos desta semana")
-                    }
+                    Spacer(Modifier.height(14.dp))
                 }
             }
         }

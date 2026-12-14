@@ -34,6 +34,7 @@ import com.example.fluej.data.sampleDataDesempenho
 import com.example.fluej.navigation.Screen
 import com.example.fluej.ui.components.BottomNavBar
 import com.example.fluej.ui.components.MensagensCarregamento
+import com.example.fluej.ui.components.RankingHorasItem
 import com.example.fluej.ui.components.SinoNotificacoes
 import com.example.fluej.ui.components.TelaComCarregamento
 import com.example.fluej.ui.theme.*
@@ -93,7 +94,6 @@ private fun DashboardPresidenteConteudo(
     val formatoInteiro = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"))
     var desempenhoExpandido by remember { mutableStateOf(false) }
     var rankingExpandido by remember { mutableStateOf(false) }
-    val maxPontosMinutos = ranking.maxOfOrNull { PontosTempo.paraMinutos(it.pontos) } ?: 0L
 
     Scaffold(
         containerColor = SurfaceLight,
@@ -228,7 +228,7 @@ private fun DashboardPresidenteConteudo(
                 }
 
                 Text(
-                    text = "Ranking de pontuações",
+                    text = "Ranking de horas acumuladas",
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = TextPrimary,
@@ -243,12 +243,14 @@ private fun DashboardPresidenteConteudo(
                     }
                 } else {
                     val rankingVisivel = if (rankingExpandido) ranking else ranking.take(RANKING_RESUMIDO)
+                    val maximoMinutos =
+                        ranking.maxOfOrNull { PontosTempo.paraMinutos(it.pontos.coerceAtLeast(0f)) } ?: 0L
+
                     rankingVisivel.forEach { item ->
-                        LinhaRanking(
+                        RankingHorasItem(
                             nome = item.nome,
-                            pontosAtivos = item.pontosAtivos,
-                            pontosPassivos = item.pontosPassivos,
-                            maximoMinutos = maxPontosMinutos,
+                            pontosHMM = item.pontos,
+                            maximoMinutos = maximoMinutos,
                         )
                     }
                     if (ranking.size > RANKING_RESUMIDO) {
