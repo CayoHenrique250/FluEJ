@@ -6,7 +6,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.BorderStroke
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -24,11 +24,6 @@ import com.example.fluej.ui.theme.GrayBorder
 import com.example.fluej.ui.theme.PrimaryDark
 import com.example.fluej.ui.theme.TextPrimary
 
-/**
- * Item compartilhado dos rankings dos dashboards.
- * A faixa cinza indica a proporção das horas do membro em relação
- * ao maior total do ranking. Os valores H.MM são comparados em minutos.
- */
 @Composable
 fun RankingHorasItem(
     nome: String,

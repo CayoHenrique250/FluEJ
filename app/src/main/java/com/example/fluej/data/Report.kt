@@ -215,6 +215,7 @@ object RelatorioBuilder {
         fim: String,
         membros: List<Member>,
         atividades: List<Activity>,
+        passivosPorMembroPorMes: Map<String, Map<String, Float>> = emptyMap(),
     ): Relatorio {
         val chaves = mesesDoIntervalo(inicio, fim)
         val porMembro = atividades.groupBy { it.memberId }
@@ -222,8 +223,8 @@ object RelatorioBuilder {
         val linhas =
             membros.sortedBy { it.nome.lowercase() }.map { membro ->
                 val registros = porMembro[membro.id].orEmpty()
-                val ativos = registros.filter { it.tipoPontuacao == Activity.TIPO_ATIVO }
-                val passivos = registros.filter { it.tipoPontuacao == Activity.TIPO_PASSIVO }
+                val ativos = registros.filter { it.tipoPontuacao.equals(Activity.TIPO_ATIVO, ignoreCase = true) }
+                val passivosMensais = passivosPorMembroPorMes[membro.id].orEmpty()
 
                 LinhaRelatorio(
                     nome = membro.nome,
@@ -233,12 +234,9 @@ object RelatorioBuilder {
                         chaves.map { chave ->
                             PontosTempo.somar(ativos.filter { it.data.startsWith(chave) }.map { it.pontos })
                         },
-                    pontosPassivosPorMes =
-                        chaves.map { chave ->
-                            PontosTempo.somar(passivos.filter { it.data.startsWith(chave) }.map { it.pontos })
-                        },
+                    pontosPassivosPorMes = chaves.map { chave -> passivosMensais[chave] ?: 0f },
                     totalPontosAtivos = PontosTempo.somar(ativos.map { it.pontos }),
-                    totalPontosPassivos = PontosTempo.somar(passivos.map { it.pontos }),
+                    totalPontosPassivos = PontosTempo.somar(chaves.map { passivosMensais[it] ?: 0f }),
                 )
             }
 

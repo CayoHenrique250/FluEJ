@@ -23,7 +23,16 @@ class ApiRepository(
 
     suspend fun painel() = comCache("painel") { api.painel() }
 
-    suspend fun ranking(ordem: String = "asc") = comCache("ranking_$ordem") { api.ranking(ordem) }
+    suspend fun ranking(ordem: String = "asc") =
+        comCache("ranking_$ordem") { api.ranking(ordem = ordem) }
+
+    suspend fun rankingPeriodo(
+        inicio: String,
+        fim: String,
+        ordem: String = "desc",
+    ) = comCache("ranking_${ordem}_${inicio}_${fim}") {
+        api.ranking(ordem = ordem, inicio = inicio, fim = fim)
+    }
 
     private suspend inline fun <reified T> comCache(
         chave: String,

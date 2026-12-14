@@ -28,6 +28,8 @@ interface FluejApi {
     @GET("v1/ranking")
     suspend fun ranking(
         @Query("ordem") ordem: String = "asc",
+        @Query("inicio") inicio: String? = null,
+        @Query("fim") fim: String? = null,
     ): RankingDto
 
     @GET("v1/membros/{membro_id}/desempenho")

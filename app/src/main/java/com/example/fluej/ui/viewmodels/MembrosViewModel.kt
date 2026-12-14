@@ -1,6 +1,7 @@
 package com.example.fluej.ui.viewmodels
 
 import android.app.Application
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,19 +12,19 @@ import com.example.fluej.data.AppDatabase
 import com.example.fluej.data.MemberRepository
 import com.example.fluej.data.Perfil
 import com.example.fluej.data.Session
+import com.example.fluej.data.api.ApiRepository
 import com.example.fluej.ui.membros.Membro
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class MembrosViewModel(application: Application) : AndroidViewModel(application) {
     private val db = AppDatabase.getDatabase(application)
     private val memberRepository = MemberRepository(db.memberDao())
     private val activityRepository = ActivityRepository(db.activityDao())
+    private val apiRepository = ApiRepository(db.apiCacheDao())
 
     val escopoPorSetor: Boolean =
-        Session.perfil in
-            setOf(
-                Perfil.PROJETOS, Perfil.COMERCIAL, Perfil.FINANCEIRO,
-            )
+        Session.perfil in setOf(Perfil.PROJETOS, Perfil.COMERCIAL, Perfil.FINANCEIRO)
     private val setorDoEscopo: String = Session.departmentOfManager
 
     val podeGerenciar: Boolean = Session.perfil == Perfil.RH || Session.perfil == Perfil.PRESIDENTE
@@ -53,22 +54,37 @@ class MembrosViewModel(application: Application) : AndroidViewModel(application)
     private suspend fun carregar() {
         val todos = memberRepository.getMembrosLocais()
         val visiveis = if (escopoPorSetor) todos.filter { it.setor == setorDoEscopo } else todos
-
-        val pontuacoesPorMembro =
+        val totaisLocais =
             activityRepository.totaisPorMembro("0000-01-01", "9999-12-31")
+
+        val rankingRemoto =
+            try {
+                apiRepository.ranking("desc").dados.itens.associateBy { it.membroId }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("MembrosViewModel", "Não foi possível atualizar a pontuação pelo backend: ${e.message}", e)
+                emptyMap()
+            }
 
         membros =
             visiveis
-                .map {
+                .map { membro ->
+                    val local = totaisLocais[membro.id]
+                    val remoto = rankingRemoto[membro.id]
+                    val ativos = remoto?.pontosAtivos ?: local?.pontosAtivos ?: 0f
+                    val passivos = remoto?.pontosPassivos ?: 0f
+                    val total = remoto?.pontos ?: ativos
+
                     Membro(
-                        id = it.id,
-                        nome = it.nome,
-                        cargo = "${it.cargo} · ${it.setor}",
-                        pontos = pontuacoesPorMembro[it.id]?.total ?: 0f,
-                        ativo = it.ativo,
-                        setor = it.setor,
-                        pontosAtivos = pontuacoesPorMembro[it.id]?.pontosAtivos ?: 0f,
-                        pontosPassivos = pontuacoesPorMembro[it.id]?.pontosPassivos ?: 0f,
+                        id = membro.id,
+                        nome = membro.nome,
+                        cargo = "${membro.cargo} · ${membro.setor}",
+                        pontos = total,
+                        ativo = membro.ativo,
+                        setor = membro.setor,
+                        pontosAtivos = ativos,
+                        pontosPassivos = passivos,
                     )
                 }
                 .sortedBy { it.nome.lowercase() }
